@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AURA — Today</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="/" aria-label="AURA home"><span class="mark" aria-hidden="true"></span>AURA</a>
+      <button id="lock" class="plain" type="button" hidden>Lock workspace</button>
+    </div>
+  </header>
+  <main>
+    <section id="gate" class="gate">
+      <h1>Open your workspace</h1>
+      <p>Enter the access token configured when you started AURA.</p>
+      <form id="unlock">
+        <label>Access token<input name="token" type="password" autocomplete="off" required minlength="32"></label>
+        <button>Open AURA</button>
+      </form>
+    </section>
+    <p id="feedback" role="status" aria-live="polite"></p>
+    <div id="workspace" hidden>
+      <div class="intro">
+        <div><h1>Today</h1><p id="date"></p></div>
+        <form id="context" class="context">
+          <label>Available minutes<input name="minutes" type="number" min="0" max="720" value="30" required></label>
+          <label>Energy<select name="energy"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
+          <button>Set availability</button>
+        </form>
+      </div>
+      <div class="today">
+        <section class="feature" aria-labelledby="action-title">
+          <h2 id="action-title">Next action</h2>
+          <div id="suggestion"></div>
+          <div id="active"></div>
+        </section>
+        <div class="brief">
+          <section class="card"><h2>Needs attention</h2><div id="urgent"></div></section>
+          <section class="card"><h2>Commitments</h2><div id="schedule"></div></section>
+        </div>
+      </div>
+      <section id="approval" class="card approval" aria-labelledby="review-title" hidden>
+        <h2 id="review-title">Review proposal</h2>
+        <div id="proposal"></div>
+        <div class="actions"><button id="approve">Approve</button><button id="reject" class="secondary">Reject</button></div>
+      </section>
+      <div class="management">
+        <section class="card">
+          <h2>Goals and tasks</h2>
+          <details>
+            <summary id="goal-summary">Add a goal</summary>
+            <form id="goal">
+              <label>Goal title<input name="title" required maxlength="120"></label>
+              <label>Goal priority (1–5)<input name="priority" type="number" min="1" max="5" value="3" required></label>
+              <div class="actions"><button>Save goal</button><button type="reset" class="plain">Clear</button></div>
+            </form>
+          </details>
+          <details>
+            <summary id="task-summary">Add a task</summary>
+            <form id="task">
+              <label>Goal<select name="goalId" required></select></label>
+              <label>Task title<input name="title" required maxlength="120"></label>
+              <label>Next step<input name="nextStep" required maxlength="240"></label>
+              <div class="triple">
+                <label>Minutes<input name="minutes" type="number" min="1" max="180" value="10" required></label>
+                <label>Energy<select name="energy"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+                <label>Priority (1–5)<input name="priority" type="number" min="1" max="5" value="3" required></label>
+              </div>
+              <label>Deadline (optional)<input name="deadline" type="datetime-local"></label>
+              <label>Dependencies (optional)<select name="dependencies" multiple size="3"></select></label>
+              <label>Obstacle (optional)<input name="obstacle" maxlength="240"></label>
+              <div class="actions"><button>Save task</button><button type="reset" class="plain">Clear</button></div>
+            </form>
+          </details>
+          <details>
+            <summary>Draft a task with AI</summary>
+            <p id="model-status"></p>
+            <form id="draft">
+              <label>Draft goal<select name="goalId" required></select></label>
+              <label>Synthetic intention<textarea name="intent" required maxlength="600" rows="3"></textarea></label>
+              <label class="checkbox"><input type="checkbox" name="consent" required>I confirm this is synthetic text and may be sent to OpenRouter.</label>
+              <button>Review AI draft</button>
+            </form>
+          </details>
+          <div id="plans"></div>
+          <form id="postpone" hidden>
+            <h3 id="postpone-title">Postpone task</h3>
+            <label>Postpone until<input name="until" type="datetime-local" required></label>
+            <label>Reason<input name="reason" maxlength="240" required></label>
+            <div class="actions"><button>Save postponement</button><button type="reset" class="plain">Cancel</button></div>
+          </form>
+        </section>
+        <div class="brief">
+          <section class="card">
+            <h2>Calendar</h2>
+            <details>
+              <summary>Add a commitment</summary>
+              <form id="commitment">
+                <label>Commitment title<input name="title" required maxlength="120"></label>
+                <label>Starts<input name="start" type="datetime-local" required></label>
+                <label>Ends<input name="end" type="datetime-local" required></label>
+                <button>Confirm commitment</button>
+              </form>
+            </details>
+            <div id="calendar"></div>
+          </section>
+          <section class="card">
+            <h2>Memory</h2>
+            <div id="memories"></div>
+            <details>
+              <summary>Suggest a memory</summary>
+              <form id="memory">
+                <label>Preference<select name="kind"><option value="max_focus_minutes">Focus time limit</option><option value="prefer_short_tasks">Prefer short tasks</option></select></label>
+                <label id="limit-field">Maximum focus minutes<input name="limit" type="number" min="1" max="180" value="20"></label>
+                <label id="short-field" hidden>Prefer short tasks<select name="short"><option value="true">Yes</option><option value="false">No</option></select></label>
+                <button>Review memory</button>
+              </form>
+            </details>
+          </section>
+          <section class="card"><h2>Session history</h2><div id="history"></div></section>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
