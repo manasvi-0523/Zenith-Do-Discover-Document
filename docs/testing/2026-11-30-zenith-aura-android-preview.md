@@ -17,7 +17,7 @@ The integration branch continues the existing Expo app. [Application PR #2](http
 - TypeScript, 30 automated tests, and Android Metro export passed. [GitHub Actions run 18](https://github.com/manasvi-0523/Zenith-Aura-drop/actions/runs/46383672734) passed on the application PR head.
 - PostgreSQL rollback-only checks covered role isolation, a per-account minute cap, and the global daily cap. A request to the deployed gateway without a token returned HTTP 401.
 - The OpenRouter catalog listed four `:free`, zero-price chat candidates that advertise structured outputs, including Baidu ERNIE 5.5 Flash Preview and Liquid LFM 3 1.7B. The configured `openrouter/free` route remains the preview default. Candidate latency and response quality require successful authenticated calls.
-- [Baseline APK](https://expo.dev/artifacts/eas/l6e5iGecJVToHTmgCo40wNIqOT6_6-3OK8i2uAgCJ48.apk) built from the preceding commit and passed an archive integrity check. Follow the [updated preview build](https://expo.dev/accounts/manasvi0523/projects/zenith-aura/builds/2bca5bd7-34dc-43fd-8030-26d1e0fa6416) for the APK associated with this change.
+- The [updated internal Android APK](https://expo.dev/artifacts/eas/PhNO_Ne-3cfA7jBjD_jaJmWKx03YSwgyjgY1ow2wIas.apk) built from commit `24f57aa` and passed archive integrity validation. The downloaded file was 104,855,341 bytes. SHA-256 `310539a88504be4268a236ac65158d2034b9c8559e7acace98454b80f65b3e4a`.
 
 ## Acceptance still required
 
