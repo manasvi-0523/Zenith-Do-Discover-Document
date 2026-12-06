@@ -1,13 +1,13 @@
 {
   "name": "zenith",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test": "node --experimental-strip-types tests/run.mjs",
     "export:android": "expo export --platform android"
   },
   "engines": {

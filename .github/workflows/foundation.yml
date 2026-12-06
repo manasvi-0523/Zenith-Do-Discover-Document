@@ -21,9 +21,17 @@ jobs:
       - run: npm run typecheck
       - run: npx expo install --check
       - run: npm run export:android
+      - name: Dependency audit
+        run: npm audit --json > audit.json
+        continue-on-error: true
+      - name: Lockfile evidence for restricted authoring environments
+        if: always()
+        run: node scripts/lock-evidence.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: dependency-lock
-          path: package-lock.json
+          name: verification-evidence
+          path: |
+            package-lock.json
+            audit.json
           if-no-files-found: warn

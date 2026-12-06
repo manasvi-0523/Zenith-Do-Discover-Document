@@ -1,1 +1,1 @@
-import {Redirect} from 'expo-router';export default function Create(){return <Redirect href="/capture"/>;}
+import {Redirect} from 'expo-router';export default function Create(){return <Redirect href="/create-sheet"/>;}
