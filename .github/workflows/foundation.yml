@@ -20,6 +20,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npx expo install --check
+      - run: npx --yes expo-doctor@latest
+      - run: npm run native:check
       - run: npm run export:android
       - name: Dependency audit
         if: always()
