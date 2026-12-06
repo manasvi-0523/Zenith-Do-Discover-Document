@@ -47,6 +47,8 @@ Cloud backup and sync are off. AURA sends only typed chat and, if independently 
 ## Not yet release-ready
 Native media capture, push/local reminders, recurrence, week/month calendar, external event ingestion, advanced goals/milestones, cloud sync, approved durable AI memory, AI action proposals and account deletion are unavailable. Journal and text capture do not imply complete native validation.
 
-No signed APK is claimed. The existing Expo UUID and root GitHub linkage were verified and linked. The preview package is com.manasvi0523.zenith; managed Android signing was absent and needs owner setup before a build. Free allowance was available at inspection. No paid services are authorized.
+A signed Android preview APK is available from build 5b815202-7c6e-425c-9b0b-69d133e8ed35 (version 0.2.0, 101.5 MB). The existing Expo UUID and root GitHub linkage were verified and linked. The preview package is com.manasvi0523.zenith; the owner completed managed signing and preview environment setup. The automatic retry succeeded using the existing free allowance. No paid services are authorized.
 
 Six dependency audit findings remain a release gate; see [security review](docs/SECURITY.md).\n\nSee [execution evidence](docs/EXECUTION.md), [local migrations](docs/DATA.md), [gateway contract](docs/AURA.md) and [verification status](docs/VERIFICATION.md).
+
+[Android preview build and installation page](https://expo.dev/accounts/manasvi0523/projects/zenith/builds/5b815202-7c6e-425c-9b0b-69d133e8ed35). Artifact generation is verified; device startup/auth/AURA tests are still pending. See [native build repair and evidence](docs/ANDROID_BUILD_FIX.md).
