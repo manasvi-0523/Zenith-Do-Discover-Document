@@ -1,0 +1,2 @@
+export function canOpenPrivate(userId:unknown,expiresAt:unknown,nowSeconds:number):boolean{return typeof userId==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)&&typeof expiresAt==='number'&&Number.isFinite(expiresAt)&&expiresAt>nowSeconds;}
+export function accountDatabase(userId:string):string{if(!canOpenPrivate(userId,1,0))throw new Error('Invalid account identifier');return 'zenith-'+userId.toLowerCase()+'.db';}

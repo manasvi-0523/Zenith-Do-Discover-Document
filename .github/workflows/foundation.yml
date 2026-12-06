@@ -1,0 +1,38 @@
+name: Zenith foundation checks
+on:
+  push:
+    branches: [feat/zenith-foundation]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx expo install --check
+      - run: npm run export:android
+      - name: Dependency audit
+        if: always()
+        run: npm audit --json > audit.json
+        continue-on-error: true
+      - name: Record dependency audit evidence
+        if: always()
+        run: node scripts/lock-evidence.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification-evidence
+          path: |
+            package-lock.json
+            audit.json
+          if-no-files-found: warn
