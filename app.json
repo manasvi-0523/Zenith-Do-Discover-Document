@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "Zenith",
+    "slug": "zenith",
+    "owner": "manasvi0523",
+    "version": "0.1.0",
+    "scheme": "zenith",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

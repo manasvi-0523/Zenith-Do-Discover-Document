@@ -1,33 +1,16 @@
-# Discover · Do · Document — cloud development workspace
+# Zenith × AURA
+Discover. Do. Document. Reflect.
 
-Status: v0.0.0 — documentation baseline only (2026-11-24). No implementation or functional parity has been validated.
+A fresh Android-first life experience companion. The previous reference-product research remains in Git history. This branch is the first foundation slice, not a finished application.
 
-## Objective
-Independently reproduce the observable capabilities of Journe as the reference product, using original code and legally accessible evidence. This repository is the user-designated version-control and documentation workspace. Its existing name does not authorize merging unrelated legacy code or copying proprietary assets.
+## Run
+Use Node 22.13+; copy .env.example to .env.local and set the project's **publishable** key from the Supabase dashboard (never service-role or OpenRouter secrets). Run npm install, npm test, npm run typecheck, npx expo install --check, then npm start. The native app needs a compatible Expo client. No EAS project was created by this branch.
 
-## Scope and evidence
-Core scope: conversational onboarding, personal Journeys, finite idea decks, personalized recommendations, contextual Guide and persistent threads, approval-based actions, experience documentation, and feedback. Additional candidates: planning/calendar, proactive guidance, Moments, creators, external content import, subscriptions, and legacy features if current availability is established.
+## Implemented source
+Protected sign-in/sign-up, SecureStore session adapter, expiry gate, per-account SQLite, persistent Paper & Ink / Night Studio / System themes, five-slot router navigation, Home drawer and settings, small curated idea deck, text note capture and Journey list/delete. Journal and AURA show explicit unavailable states. All user-visible notes remain on-device; SQLite is not independently encrypted.
 
-Evidence labels: C-D (documented), C-O (observed), I (inferred), H (hypothesis), U (unknown). Public sources include https://journe.ai/ and https://apps.apple.com/in/app/journe-daily-idea-deck/id6451124975. Investigation methodology: https://github.com/morluto/rea. Authenticated reference-product observations remain pending. Never claim a feature is verified or replicated without evidence.
+## Pending gates
+Dependency installation and native execution have not been verified: the authoring environment had no npm DNS access. CI is configured to run pure tests, install dependencies, typecheck, check Expo compatibility and export Android. A generated lockfile must be reviewed and committed before release. EAS project UUID, GitHub linkage, package identifier and signing must be verified before any cloud build; do not create a duplicate project. No APK yet. Sign-up confirmation configuration, password recovery, live auth tests, route isolation and device tests remain pending. No production schema or gateway changes. No cloud journal backup, social features or live AI in this slice.
 
-## Cloud-first delivery
-Use Codex Cloud, subject to account availability and usage limits. The development environment, CI and deployment should not depend on an always-on personal computer. Target platform and service choices remain provisional until validated. Initial target: usable MVP in an estimated 7–14 days with sufficient access, usage allowance and review; full parity is not guaranteed. A hosted preview and a mobile build are distinct deliverables.
-
-## Version control policy
-- Bootstrap documentation on main; subsequent implementation in feature branches and reviewed pull requests.
-- Use descriptive conventional commits and incremental changes.
-- Preserve a changelog, architecture decision records, evidence register, test results and known limitations.
-- No secrets, personal data, production credentials or proprietary reference artifacts in Git.
-- Tag releases only after build and acceptance checks pass. Never mark untested features complete.
-
-## First gate
-Before feature implementation, inventory reference behaviors and resolve high-impact unknowns: onboarding, Journey lifecycle, idea sourcing and selection, Guide context/memory boundaries, approval behavior, and idea-to-experience transitions. Identify blocked observations and design independent, testable behavior only where explicitly approved.
-
-## Proposed milestone sequence
-1. Evidence, scope and cloud environment setup.
-2. Core identity, Journeys, discovery and feedback.
-3. Guide, context, approval-based actions and reflection.
-4. Integration tests and hosted preview / target-device build.
-5. Advanced capabilities, privacy/security testing and pilot feedback.
-
-See AGENTS.md for coding-agent operating rules.
+## Infrastructure
+GitHub manasvi-0523/Zenith-Do-Discover-Document; Expo @manasvi0523/zenith; Supabase ucjpflsbmuokfatifdvu, existing JWT-verified aura-intelligence. Work on feature branches; preserve user data; no paid service or billable build without approval.
