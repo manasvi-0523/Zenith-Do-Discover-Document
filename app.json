@@ -3,7 +3,7 @@
     "name": "Zenith",
     "slug": "zenith",
     "owner": "manasvi0523",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "scheme": "zenith",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
@@ -13,6 +13,15 @@
     ],
     "experiments": {
       "typedRoutes": false
+    },
+    "extra": {
+      "eas": {
+        "projectId": "b6e44fef-4d85-448c-8862-57c54ca4f002"
+      }
+    },
+    "android": {
+      "package": "com.manasvi0523.zenith",
+      "allowBackup": false
     }
   }
 }

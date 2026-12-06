@@ -22,6 +22,7 @@ jobs:
       - run: npx expo install --check
       - run: npm run export:android
       - name: Dependency audit
+        if: always()
         run: npm audit --json > audit.json
         continue-on-error: true
       - name: Lockfile evidence for restricted authoring environments

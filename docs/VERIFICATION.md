@@ -25,3 +25,10 @@ Supabase issues inspection returned complete security/performance/health coverag
 
 Expo build listing for @manasvi0523/zenith returned no Android builds. No billable resource was started.
 Local gh authentication failed and direct GitHub/npm access was restricted; connected GitHub API used for reviewable feature-branch commits. Native dependencies unavailable locally; use cloud CI for full compilation.
+
+## First new CI run
+Commit b41a6990422281bdbb80f2fef6bdcc374469e29c; run 47676929868: 21 tests and dependency installation passed. TypeScript caught the explicit .ts import flag missing in the existing tsconfig; enable allowImportingTsExtensions with noEmit. No type errors were suppressed.
+
+## Expo dashboard inspection
+Verified @manasvi0523/zenith UUID b6e44fef-4d85-448c-8862-57c54ca4f002, GitHub linkage to the designated repository at root. Free plan includes 15 Android / 15 iOS builds; December usage was 0 Android and 0 iOS at inspection. Cloud simulators are paid-only and were not started.
+No Android application identifier or managed signing credentials were configured. Source now links the verified existing project and proposes com.manasvi0523.zenith, with an internal APK preview profile. First-time signing must be completed privately by the owner through the official EAS credential flow. No keystore was generated, downloaded or committed.
