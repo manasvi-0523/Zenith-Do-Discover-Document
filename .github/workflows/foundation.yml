@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
-      - run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - run: npm ci
       - run: npm run typecheck
       - run: npx expo install --check
       - run: npm run export:android
@@ -25,7 +25,7 @@ jobs:
         if: always()
         run: npm audit --json > audit.json
         continue-on-error: true
-      - name: Lockfile evidence for restricted authoring environments
+      - name: Record dependency audit evidence
         if: always()
         run: node scripts/lock-evidence.mjs
       - uses: actions/upload-artifact@v4

@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import React,{useState,useEffect} from 'react';
 import {useLocalSearchParams,useRouter} from 'expo-router';
 import {Screen,Title,Body,Button,Field,Row,Chip,Loading,ErrorCard,ActivityCard} from '../../src/ui';
 import {rankActivities} from '../../src/catalog';
@@ -8,6 +8,8 @@ import {setSaved} from '../../src/repository';
 export default function Discover(){
  const router=useRouter(),params=useLocalSearchParams<{saved?:string;minutes?:string}>(),data=useData();
  const [query,setQuery]=useState(''),[category,setCategory]=useState(''),[minutes,setMinutes]=useState(params.minutes??'60'),[gentle,setGentle]=useState(false),[solo,setSolo]=useState(false),[indoors,setIndoors]=useState(false),[page,setPage]=useState(0),[savedOnly,setSavedOnly]=useState(params.saved==='1');
+ useEffect(()=>{setSavedOnly(params.saved==='1');setPage(0);},[params.saved]);
+ useEffect(()=>{if(params.minutes){setMinutes(params.minutes);setPage(0);}},[params.minutes]);
  const filtered=rankActivities({query,dimension:category,minutes:Number(minutes)||60,gentle,solo,indoors,interests:data.preferences.interests}).filter(a=>!savedOnly||data.saved.includes(a.id));
  const deck=filtered.slice((page*6)%Math.max(1,filtered.length),(page*6)%Math.max(1,filtered.length)+6);
  function surprise(){if(filtered.length)router.push({pathname:'/activity',params:{id:filtered[Math.floor(Math.random()*filtered.length)]!.id}});}

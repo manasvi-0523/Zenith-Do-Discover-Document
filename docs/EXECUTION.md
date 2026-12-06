@@ -18,3 +18,5 @@ Hard dependencies: local direct GitHub/npm networking is restricted, local gh cr
 Use connected GitHub APIs with explicit base/parent and branch lease to preserve history.
 No production database or gateway mutation is required for the local core.
 No billable sandbox/simulator/build may be started without established free allowance or explicit authorization.
+
+Implemented local core loop and reflection/client source in b41a699; linked verified Expo identity and reproducible lock in 8c6af81. 21 tests and full cloud TypeScript/Expo/Android bundle checks passed at 8c6af81. Subsequent hardening adds virtualized Journey, completion timestamps and contrast checks. Native media, notifications, remote sync, advanced goals and actionable AI tools remain unavailable. Full device and live inference validation is still blocked by device/signing/test-session prerequisites; do not treat source implementation as completion of those gates.

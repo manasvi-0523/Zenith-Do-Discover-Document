@@ -4,7 +4,7 @@ import {View} from 'react-native';
 import {Screen,Title,Body,Card,Button,Row,IconButton,Loading,ErrorCard,ActivityCard,categoryStyle} from '../../src/ui';
 import {useData} from '../../src/data';
 import {useClock} from '../../src/use-clock';
-import {localDate,dayWindow,freeGaps,priority,timeLabel} from '../../src/domain';
+import {localDate,atLocal,shiftDay,dayWindow,freeGaps,priority,timeLabel} from '../../src/domain';
 import {rankActivities} from '../../src/catalog';
 import {writePreference} from '../../src/repository';
 import {useTheme} from '../../src/theme';
@@ -15,7 +15,7 @@ export default function Home(){
  const gap=p.availabilityConfirmed?gaps.find(g=>(g.end-g.start)/60000>=15+2*p.buffer):undefined;
  const options=gap?rankActivities({interests:p.interests},gap,p.buffer):[];
  const suggestion=p.dismissed===date?undefined:options[alternative%Math.max(1,options.length)];
- const next=sessions.filter(s=>s.end>now&&s.status!=='abandoned'&&s.status!=='paused').slice(0,4),important=priority(tasks,now),hour=new Date(now).getHours();
+ const next=sessions.filter(s=>s.end>now&&s.start<atLocal(shiftDay(date,1),'00:00')&&s.status!=='abandoned'&&s.status!=='paused').slice(0,4),important=priority(tasks,now),hour=new Date(now).getHours();
  return <Screen><Row><IconButton name="menu" label="Open menu" onPress={()=>router.push('/drawer')}/><View style={{flex:1}}><Body>ZENITH</Body></View><IconButton name="search" label="Search your records" onPress={()=>router.push('/search')}/></Row><Body muted>{new Date(now).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</Body><Title>Good {hour<12?'morning':hour<18?'afternoon':'evening'}{p.name?', '+p.name:'.'}</Title><Body muted>Make room for something worth remembering.</Body>
  {!ready?<Loading/>:<>{error&&<ErrorCard message={error} retry={()=>void data.refresh().catch(()=>{})}/>}
  {!p.onboarded&&<Card><Title small>A little more you.</Title><Body>Choose interests and the hours you want to leave open for experiences.</Body><Button label="Make this space yours" onPress={()=>router.push('/onboarding')}/></Card>}

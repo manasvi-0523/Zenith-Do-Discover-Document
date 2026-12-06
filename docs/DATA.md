@@ -21,3 +21,5 @@ Memory capture uses a stable draft capture key to prevent duplicate saves on ret
 No hosted migration has been applied. The live public-schema inspection returned an empty table inventory on 6 December 2026; do not infer that auth, storage or other schemas are empty. Production gateway schema/quota functions were not altered.
 
 Future sync must first inspect actual production schemas, add owner RLS USING/WITH CHECK and grants, and run anonymous / two-user integration checks. Those remote checks are not covered by local SQLite tests.
+
+Completion timestamps: session completedAt is recorded on explicit confirmation and used for period counts. Existing records missing it are not given invented timestamps. The column is added idempotently to already-created preview databases.

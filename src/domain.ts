@@ -3,7 +3,7 @@ export type Kind = typeof kinds[number];
 export const statuses = ['planned','started','paused','completed','abandoned'] as const;
 export type Status = typeof statuses[number];
 export type Interval = { start: number; end: number };
-export type Session = Interval & { id: string; title: string; kind: Kind; status: Status; activityId: string | null; taskId: string | null; buffer: number; dimension: string; revision: number; approvalKey: string };
+export type Session = Interval & { id: string; title: string; kind: Kind; status: Status; activityId: string | null; taskId: string | null; buffer: number; dimension: string; revision: number; approvalKey: string; completedAt?: number | null };
 export type Task = { id: string; title: string; deadline: number | null; importance: number; completed: number };
 export function localDate(date = new Date()) { return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-'); }
 export function validDate(value: string) {

@@ -11,7 +11,7 @@ npm ci
 # Copy .env.example to .env and set the designated Supabase publishable key.
 npm start
 ```
-If the lockfile has not yet been committed during restricted authoring, run `npm install` once; CI emits the exact resolved lockfile for review.
+The exact CI-generated lockfile is committed; installation uses reproducible npm ci.
 
 The client accepts only https://ucjpflsbmuokfatifdvu.supabase.co with a publishable key. No OpenRouter secret belongs in the app.
 Authentication is required before private routes and account-specific databases mount.
@@ -47,6 +47,6 @@ Cloud backup and sync are off. AURA sends only typed chat and, if independently 
 ## Not yet release-ready
 Native media capture, push/local reminders, recurrence, week/month calendar, external event ingestion, advanced goals/milestones, cloud sync, approved durable AI memory, AI action proposals and account deletion are unavailable. Journal and text capture do not imply complete native validation.
 
-No signed APK is claimed. The existing app config lacks an EAS UUID and Android package identifier. Verify the designated Expo project, signing and free allowance before any build. No paid services are authorized.
+No signed APK is claimed. The existing Expo UUID and root GitHub linkage were verified and linked. The preview package is com.manasvi0523.zenith; managed Android signing was absent and needs owner setup before a build. Free allowance was available at inspection. No paid services are authorized.
 
-See [execution evidence](docs/EXECUTION.md), [local migrations](docs/DATA.md), [gateway contract](docs/AURA.md) and [verification status](docs/VERIFICATION.md).
+Six dependency audit findings remain a release gate; see [security review](docs/SECURITY.md).\n\nSee [execution evidence](docs/EXECUTION.md), [local migrations](docs/DATA.md), [gateway contract](docs/AURA.md) and [verification status](docs/VERIFICATION.md).

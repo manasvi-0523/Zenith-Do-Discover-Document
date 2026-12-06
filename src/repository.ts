@@ -13,12 +13,14 @@ export async function migrate(db:SQLiteDatabase){
    CREATE UNIQUE INDEX IF NOT EXISTS memory_capture_key ON memories(capture_key) WHERE capture_key IS NOT NULL;
    CREATE INDEX IF NOT EXISTS memory_date ON memories(occurred_on DESC,id DESC);
    CREATE TABLE IF NOT EXISTS tasks(id TEXT PRIMARY KEY,title TEXT NOT NULL,deadline INTEGER,importance INTEGER NOT NULL,completed INTEGER NOT NULL DEFAULT 0);
-   CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY,title TEXT NOT NULL,start INTEGER NOT NULL,end INTEGER NOT NULL,kind TEXT NOT NULL,status TEXT NOT NULL,activityId TEXT,taskId TEXT REFERENCES tasks(id) ON DELETE SET NULL,buffer INTEGER NOT NULL,dimension TEXT NOT NULL,revision INTEGER NOT NULL,approvalKey TEXT NOT NULL UNIQUE,CHECK(end>start));
+   CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY,title TEXT NOT NULL,start INTEGER NOT NULL,end INTEGER NOT NULL,kind TEXT NOT NULL,status TEXT NOT NULL,activityId TEXT,taskId TEXT REFERENCES tasks(id) ON DELETE SET NULL,buffer INTEGER NOT NULL,dimension TEXT NOT NULL,revision INTEGER NOT NULL,approvalKey TEXT NOT NULL UNIQUE,completedAt INTEGER,CHECK(end>start));
    CREATE INDEX IF NOT EXISTS session_start ON sessions(start,end);
    CREATE TABLE IF NOT EXISTS saved_items(activity_id TEXT PRIMARY KEY,created_at TEXT NOT NULL);
    CREATE TABLE IF NOT EXISTS preferences(key TEXT PRIMARY KEY,value TEXT NOT NULL);
    CREATE TABLE IF NOT EXISTS capture_drafts(key TEXT PRIMARY KEY,value TEXT NOT NULL);
    PRAGMA user_version = 2;`);
+  const sessionColumns=await tx.getAllAsync<{name:string}>('PRAGMA table_info(sessions)');
+  if(!sessionColumns.some(c=>c.name==='completedAt'))await tx.execAsync('ALTER TABLE sessions ADD COLUMN completedAt INTEGER');
  });
 }
 export async function listSessions(db:SQLiteDatabase){return db.getAllAsync<Session>('SELECT * FROM sessions ORDER BY start,id');}
@@ -35,11 +37,11 @@ export async function putSession(db:SQLiteDatabase,s:Session,expectedRevision?:n
    const collisions=conflicts(occupied(s),all,s.id);
    if(collisions.length)throw new Error('Conflicts with '+collisions.map(x=>x.title).join(', ')+'. Choose another time.');
   }
-  await tx.runAsync('INSERT INTO sessions(id,title,start,end,kind,status,activityId,taskId,buffer,dimension,revision,approvalKey) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,start=excluded.start,end=excluded.end,kind=excluded.kind,status=excluded.status,activityId=excluded.activityId,taskId=excluded.taskId,buffer=excluded.buffer,dimension=excluded.dimension,revision=excluded.revision',
-   s.id,s.title.trim(),s.start,s.end,s.kind,s.status,s.activityId,s.taskId,s.buffer,s.dimension,(expectedRevision??0)+1,s.approvalKey);
+  await tx.runAsync('INSERT INTO sessions(id,title,start,end,kind,status,activityId,taskId,buffer,dimension,revision,approvalKey,completedAt) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,start=excluded.start,end=excluded.end,kind=excluded.kind,status=excluded.status,activityId=excluded.activityId,taskId=excluded.taskId,buffer=excluded.buffer,dimension=excluded.dimension,revision=excluded.revision,completedAt=excluded.completedAt',
+   s.id,s.title.trim(),s.start,s.end,s.kind,s.status,s.activityId,s.taskId,s.buffer,s.dimension,(expectedRevision??0)+1,s.approvalKey,s.completedAt??null);
  });
 }
-export async function changeStatus(db:SQLiteDatabase,s:Session,status:Status){await putSession(db,{...s,status},s.revision);}
+export async function changeStatus(db:SQLiteDatabase,s:Session,status:Status){await putSession(db,{...s,status,completedAt:status==='completed'?(s.completedAt??Date.now()):null},s.revision);}
 export const listTasks=(db:SQLiteDatabase)=>db.getAllAsync<Task>('SELECT * FROM tasks ORDER BY deadline,id');
 export async function putTask(db:SQLiteDatabase,t:Task){
  if(!t.title.trim()||t.title.length>160||!Number.isInteger(t.importance)||t.importance<1||t.importance>3||(t.deadline!==null&&!Number.isFinite(t.deadline)))throw new Error('Check task title, importance and deadline.');
