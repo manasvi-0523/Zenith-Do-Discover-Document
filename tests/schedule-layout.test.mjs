@@ -64,3 +64,8 @@ test('custom themes also validate tinted intention text and the non-text time ra
  const unreadableTint=structuredClone(studioDefaults);unreadableTint.light.sage='#000000';assert.throws(()=>validateStudioTokens(unreadableTint),/intention/);
  assert.doesNotThrow(()=>validateStudioTokens(studioDefaults));
 });
+
+test('small AURA labels meet contrast while original Studio accent colours remain unchanged',()=>{
+ assert.equal(paper.aura,'#6D5EF0');assert.equal(night.aura,'#9B8FFF');
+ for(const p of [paper,night,studioPalette(studioDefaults.light,paper),studioPalette(studioDefaults.dark,night)])assert.ok(contrast(p.auraText,p.background)>=4.5);
+});

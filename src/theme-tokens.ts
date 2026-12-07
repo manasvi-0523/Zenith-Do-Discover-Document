@@ -1,5 +1,5 @@
-export const paper = {background:'#F7F3EC',surface:'#FFFFFF',container:'#FDF9F2',text:'#191C22',muted:'#6B6F78',outline:'#E3DED4',aura:'#6D5EF0',auraContainer:'#EAE6FC',urgency:'#F2A15A',urgencyContainer:'#FDEBD4',rest:'#7FA98B',rail:'#658D75',error:'#B42318',button:'#191C22',buttonText:'#FFFFFF'};
-export const night = {background:'#0E0F12',surface:'#181A1F',container:'#20232A',text:'#F2F1EC',muted:'#9A9EA8',outline:'#2C2F37',aura:'#9B8FFF',auraContainer:'#2C2A43',urgency:'#F5B574',urgencyContainer:'#382D25',rest:'#7FA98B',rail:'#6FB98E',error:'#FF9B91',button:'#F2F1EC',buttonText:'#191C22'};
+export const paper = {background:'#F7F3EC',surface:'#FFFFFF',container:'#FDF9F2',text:'#191C22',muted:'#6B6F78',outline:'#E3DED4',aura:'#6D5EF0',auraText:readableAccent('#6D5EF0','#F7F3EC','#191C22'),auraContainer:'#EAE6FC',urgency:'#F2A15A',urgencyContainer:'#FDEBD4',rest:'#7FA98B',rail:'#658D75',error:'#B42318',button:'#191C22',buttonText:'#FFFFFF'};
+export const night = {background:'#0E0F12',surface:'#181A1F',container:'#20232A',text:'#F2F1EC',muted:'#9A9EA8',outline:'#2C2F37',aura:'#9B8FFF',auraText:readableAccent('#9B8FFF','#0E0F12','#F2F1EC'),auraContainer:'#2C2A43',urgency:'#F5B574',urgencyContainer:'#382D25',rest:'#7FA98B',rail:'#6FB98E',error:'#FF9B91',button:'#F2F1EC',buttonText:'#191C22'};
 export const dimensions = {Creative:['#C97B5A','#F8E7DD'],Physical:['#7FA98B','#E6F0E8'],Adventure:['#8A9256','#F0F0E2'],Intellectual:['#5B8DEF','#E4EDFB'],Social:['#547F79','#E5F0EE'],Professional:['#637C65','#E7EEE7'],Contribution:['#5E9E6F','#E4F1E7'],Personal:['#8A7CA8','#EFEAF5'],Neutral:['#6B6F78','#EFF1F4']} as const;
 export const spacing={page:20,section:28,card:16,radius:22,tap:48};
 export type Palette=typeof paper;
@@ -18,6 +18,11 @@ export const visual = {
 export const scheduleAccents={forest:'#52745D',olive:'#88934D',teal:'#4E8782',neutral:'#777B79',lilac:'#8A7CA8'} as const;
 export function mix(accent:string,base:string,amount:number){
  return '#'+[1,3,5].map(i=>Math.round(parseInt(accent.slice(i,i+2),16)*amount+parseInt(base.slice(i,i+2),16)*(1-amount)).toString(16).padStart(2,'0')).join('');
+}
+/** Keep accent hue; strengthen small text only when the reference accent lacks contrast. */
+export function readableAccent(accent:string,background:string,ink:string){
+ for(let step=0;step<=50;step++){const candidate=mix(accent,ink,step/50);if(contrast(candidate,background)>=4.5)return candidate;}
+ return ink;
 }
 export type StudioTheme={bg:string;surface:string;container:string;ink:string;muted:string;outline:string;aura:string;amber:string;sage:string;rail:string;radius:number;tint:number};
 export type StudioTokens={light:StudioTheme;dark:StudioTheme};
@@ -41,7 +46,6 @@ export function validateStudioTokens(value:unknown):StudioTokens{
   if(contrast(mode==='dark'?t.bg:t.surface,t.aura)<4.5)throw new Error(mode+' AURA buttons must have at least 4.5:1 label contrast.');
   if(contrast(t.muted,mix(t.sage,t.surface,.13))<4.5)throw new Error(mode+' weekly intention text needs 4.5:1 contrast.');
   if(contrast(t.rail,t.bg)<3)throw new Error(mode+' time rail needs 3:1 contrast against the background.');
-  if(contrast(t.aura,t.bg)<4.5)throw new Error(mode+' AURA headings need 4.5:1 contrast.');
   for(const bg of [mix(t.amber,t.surface,.23),mix(t.aura,t.surface,.14),mix(t.sage,t.surface,.24),...Object.values(scheduleAccents).map(c=>mix(c,t.surface,t.tint/100))])if(contrast(t.ink,bg)<4.5)throw new Error(mode+' text needs 4.5:1 contrast on tinted surfaces.');
   result[mode]=t;
  }
@@ -49,5 +53,5 @@ export function validateStudioTokens(value:unknown):StudioTokens{
  return result;
 }
 export function studioPalette(t:StudioTheme,base:Palette):Palette{
- return {...base,background:t.bg,surface:t.surface,container:t.container,text:t.ink,muted:t.muted,outline:t.outline,aura:t.aura,auraContainer:mix(t.aura,t.surface,.14),urgency:t.amber,urgencyContainer:mix(t.amber,t.surface,.23),rest:t.sage,rail:t.rail,button:t.ink,buttonText:t.bg};
+ return {...base,background:t.bg,surface:t.surface,container:t.container,text:t.ink,muted:t.muted,outline:t.outline,aura:t.aura,auraText:readableAccent(t.aura,t.bg,t.ink),auraContainer:mix(t.aura,t.surface,.14),urgency:t.amber,urgencyContainer:mix(t.amber,t.surface,.23),rest:t.sage,rail:t.rail,button:t.ink,buttonText:t.bg};
 }
