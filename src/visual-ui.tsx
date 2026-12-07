@@ -12,7 +12,7 @@ export function TapIcon({name,label,onPress}:{name:React.ComponentProps<typeof I
  const {colors}=useTheme();return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({pressed})=>({width:v.tap,height:v.tap,alignItems:'center',justifyContent:'center',borderRadius:16,backgroundColor:pressed?colors.container:undefined})}><Ionicons name={name} size={v.icon} color={colors.text}/></Pressable>;
 }
 export function TextAction({label,onPress,disabled=false}:{label:string;onPress:()=>void;disabled?:boolean}){
- const {colors}=useTheme();return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={({pressed})=>({minHeight:v.tap,justifyContent:'center',opacity:disabled?.45:pressed?.6:1})}><Copy color={colors.muted}>{label}</Copy></Pressable>;
+ const {colors}=useTheme();return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} hitSlop={8} onPress={onPress} style={({pressed})=>({minHeight:32,minWidth:32,justifyContent:'center',opacity:disabled?.45:pressed?.6:1})}><Copy color={colors.muted}>{label}</Copy></Pressable>;
 }
 export function Surface({children,style}:{children:React.ReactNode;style?:StyleProp<ViewStyle>}){
  const {colors,radius}=useTheme();return <View style={[{backgroundColor:colors.surface,borderColor:colors.outline,borderWidth:1,borderRadius:radius,borderCurve:'continuous',padding:v.cardPadding},style]}>{children}</View>;

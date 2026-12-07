@@ -39,6 +39,10 @@ export function validateStudioTokens(value:unknown):StudioTokens{
   for(const key of ['radius','tint'] as const){const n=raw[key];if(typeof n!=='number'||!Number.isFinite(n)||n<(key==='radius'?12:8)||n>(key==='radius'?28:40))throw new Error(key+' is outside the Design Studio range.');t[key]=n;}
   for(const bg of [t.bg,t.surface,t.container])for(const fg of [t.ink,t.muted])if(contrast(fg,bg)<4.5)throw new Error(mode+' text must have at least 4.5:1 contrast on every surface.');
   if(contrast(mode==='dark'?t.bg:t.surface,t.aura)<4.5)throw new Error(mode+' AURA buttons must have at least 4.5:1 label contrast.');
+  if(contrast(t.muted,mix(t.sage,t.surface,.13))<4.5)throw new Error(mode+' weekly intention text needs 4.5:1 contrast.');
+  if(contrast(t.rail,t.bg)<3)throw new Error(mode+' time rail needs 3:1 contrast against the background.');
+  if(contrast(t.aura,t.bg)<4.5)throw new Error(mode+' AURA headings need 4.5:1 contrast.');
+  for(const bg of [mix(t.amber,t.surface,.23),mix(t.aura,t.surface,.14),mix(t.sage,t.surface,.24),...Object.values(scheduleAccents).map(c=>mix(c,t.surface,t.tint/100))])if(contrast(t.ink,bg)<4.5)throw new Error(mode+' text needs 4.5:1 contrast on tinted surfaces.');
   result[mode]=t;
  }
  if(result.light.radius!==result.dark.radius)throw new Error('Use the same card radius in both themes to preserve geometry.');

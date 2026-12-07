@@ -58,3 +58,9 @@ test('showing an event outside availability never turns surrounding hours into f
  assert.ok(result.gaps.every(g=>g.start>=availability.start&&g.end<=availability.end));
  assert.equal(result.gaps.at(-1).end,at('17:00'));
 });
+
+test('custom themes also validate tinted intention text and the non-text time rail',()=>{
+ const hiddenRail=structuredClone(studioDefaults);hiddenRail.light.rail=hiddenRail.light.bg;assert.throws(()=>validateStudioTokens(hiddenRail),/rail/);
+ const unreadableTint=structuredClone(studioDefaults);unreadableTint.light.sage='#000000';assert.throws(()=>validateStudioTokens(unreadableTint),/intention/);
+ assert.doesNotThrow(()=>validateStudioTokens(studioDefaults));
+});
