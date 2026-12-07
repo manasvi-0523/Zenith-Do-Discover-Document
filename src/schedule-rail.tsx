@@ -13,5 +13,5 @@ export function TimeRail({height}:{height:number}){
 const stripeTile={uri:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAABE0lEQVR4AQEIAff+AP//////////////AP///wD///8A////AP///wD///8AAP////////8A////AP///wD///8A////AP///wD/////AP///wD///8A////AP///wD///8A////AP//////////AP///wD///8A////AP///wD///8A//////////////8AAP///wD///8A////AP///wD//////////////wD///8AAP///wD///8A////AP//////////////AP///wD///8AAP///wD///8A//////////////8A////AP///wD///8AAP///wD//////////////wD///8A////AP///wD///8AI8XPMX7MQP8AAAAASUVORK5CYII='};
 export function Stripes({height}:{height:number}){
  const {colors}=useTheme();
- return <Image pointerEvents="none" accessible={false} source={stripeTile} resizeMode="repeat" tintColor={mix(colors.muted,colors.surface,.12)} style={{position:'absolute',left:0,right:0,top:0,height}}/>;
+ return <View pointerEvents="none" accessible={false} style={{position:'absolute',left:0,right:0,top:0,height}}><Image accessible={false} source={stripeTile} resizeMode="repeat" tintColor={mix(colors.muted,colors.surface,.12)} style={{width:'100%',height:'100%'}}/></View>;
 }
