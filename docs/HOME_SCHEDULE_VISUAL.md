@@ -25,3 +25,24 @@ Capture Home top/hero/lower sections and Schedule at the same scroll positions i
 
 ## Remaining limitations
 No automatic commute routing or verified travel estimates; travel/buffer values are explicitly user-set. Photographs require network and have a failure/retry state. The curated estimates assume materials already owned, with any real travel/purchase cost requiring user review. Very short events retain their true duration geometry and expose full details through accessibility labels and plan detail. Native touch/large-text behavior must be checked before approval.
+
+## Verified source and current build — 7 December 2026
+
+Source 5a61b68cf71b5c99b69b052628a6c0ec4fff4e48. GitHub CI 47881105292 completed successfully:
+- 35 tests passed; 0 failed.
+- npm ci and strict TypeScript passed.
+- Expo dependency compatibility and all 21 Expo Doctor checks passed.
+- Android autolinking: 15 modules and 11 native publication versions validated.
+- Android JavaScript export succeeded.
+- Six pre-existing audit findings remain: 3 moderate, 3 high. No forced dependency changes.
+
+CI: https://github.com/manasvi-0523/Zenith-Do-Discover-Document/actions/runs/47881105292
+
+Final preview build 793ccfd8-af29-42c5-9be0-6f86ce6ff8f6 was triggered using the existing project, preview profile and managed signing. Status at this documentation checkpoint: QUEUED; no APK from this revision is claimed yet.
+https://expo.dev/accounts/manasvi0523/projects/zenith/builds/793ccfd8-af29-42c5-9be0-6f86ce6ff8f6
+
+Earlier queued attempts were cancelled before native compilation to incorporate feasibility and visual/accessibility corrections; they are not the current preview.
+
+Accessibility detail: the Studio violet stays unchanged as the accent. Its small label text on Paper did not meet 4.5:1, so the semantic auraText token minimally blends toward the theme's ink until it does. Validation covers base text, tinted surfaces, AURA buttons/labels, visible time rails and shared card geometry. Compact text actions retain the reference proportions; header/primary actions retain 48px controls. Very short timeline blocks retain true duration, with full accessible names and detail navigation; device touch testing remains required.
+
+The reconnect attempt failed and the environment is now explicitly unavailable. Local source materialization, Android screenshots, runtime workflows, screen-reader checks and measured frame performance could not be performed in this revision. GitHub contains the current implementation; the previously disconnected local checkout may still be older. Reconnect the exact existing repository before syncing, preserve local edits, and compare native Home/Schedule screenshots in both themes before approving this draft.
