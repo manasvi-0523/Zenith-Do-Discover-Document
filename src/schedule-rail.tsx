@@ -1,5 +1,5 @@
 import React from 'react';
-import {View} from 'react-native';
+import {Image,View} from 'react-native';
 import {useTheme} from './theme';
 import {visual as v,mix} from './theme-tokens';
 /** Native line segments sample one smooth organic rail; no raster or web view. */
@@ -9,9 +9,9 @@ export function TimeRail({height}:{height:number}){
  {Array.from({length:count},(_,i)=>{const a=point(i*height/count),b=point((i+1)*height/count),dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy);return <View key={i} style={{position:'absolute',left:(a.x+b.x-length)/2,top:(a.y+b.y)/2,width:length,height:1.3,backgroundColor:colors.rail,opacity:.85,transform:[{rotate:(Math.atan2(dy,dx)+'rad') as `${number}rad`}]}}/>;})}
  </View>;
 }
+// An 8px transparent diagonal tile is repeated by the native image renderer.
+const stripeTile={uri:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAABE0lEQVR4AQEIAff+AP//////////////AP///wD///8A////AP///wD///8AAP////////8A////AP///wD///8A////AP///wD/////AP///wD///8A////AP///wD///8A////AP//////////AP///wD///8A////AP///wD///8A//////////////8AAP///wD///8A////AP///wD//////////////wD///8AAP///wD///8A////AP//////////////AP///wD///8AAP///wD///8A//////////////8A////AP///wD///8AAP///wD//////////////wD///8A////AP///wD///8AI8XPMX7MQP8AAAAASUVORK5CYII='};
 export function Stripes({height}:{height:number}){
  const {colors}=useTheme();
- return <View pointerEvents="none" accessible={false} style={{position:'absolute',inset:0,overflow:'hidden'}}>
- {Array.from({length:Math.ceil((500+height)/v.stripeStep)},(_,i)=><View key={i} style={{position:'absolute',left:i*v.stripeStep-height,top:-height,width:v.stripeWidth,height:height*3+24,backgroundColor:mix(colors.muted,colors.surface,.12),transform:[{rotate:'45deg'}]}}/>)}
- </View>;
+ return <Image pointerEvents="none" accessible={false} source={stripeTile} resizeMode="repeat" tintColor={mix(colors.muted,colors.surface,.12)} style={{position:'absolute',left:0,right:0,top:0,height}}/>;
 }

@@ -1,3 +1,5 @@
+import {readFileSync} from 'node:fs';
+import {inflateSync} from 'node:zlib';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {atLocal,dayWindow} from '../src/domain.ts';
@@ -40,4 +42,12 @@ test('exact Studio JSON is accepted; invalid, unreadable or geometry-changing cu
 });
 test('schedule event text and current-time labels have readable semantic contrast in both themes',()=>{
  for(const p of [paper,night]){for(const c of Object.values(scheduleAccents))assert.ok(contrast(p.text,mix(c,p.surface,.18))>=4.5);assert.ok(contrast(p.text,p.surface)>=4.5);}
+});
+
+test('offline native stripe tile is a valid tiny RGBA PNG with transparent and visible pixels',()=>{
+ const source=readFileSync(new URL('../src/schedule-rail.tsx',import.meta.url),'utf8');
+ const image=Buffer.from(source.match(/data:image\/png;base64,([A-Za-z0-9+/=]+)/)[1],'base64');
+ assert.equal(image.subarray(1,4).toString(),'PNG');assert.equal(image.readUInt32BE(16),8);assert.equal(image.readUInt32BE(20),8);
+ let offset=8,compressed=[];while(offset<image.length){const length=image.readUInt32BE(offset),type=image.subarray(offset+4,offset+8).toString();if(type==='IDAT')compressed.push(image.subarray(offset+8,offset+8+length));offset+=length+12;}
+ const pixels=inflateSync(Buffer.concat(compressed));assert.equal(pixels.length,8*(1+8*4));assert.ok(pixels.includes(255));assert.ok(pixels.includes(0));
 });
