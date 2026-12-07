@@ -1,4 +1,4 @@
-import React,{useRef,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import {useRouter,useLocalSearchParams} from 'expo-router';
 import {Pressable,ScrollView,View,useWindowDimensions} from 'react-native';
 import {SafeAreaView,useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -15,13 +15,14 @@ import {visual as v,scheduleAccents,mix} from '../src/theme-tokens';
 function accent(s:Session){return s.kind==='rest'?scheduleAccents.forest:s.dimension==='Personal'?scheduleAccents.lilac:['Physical','Contribution','Professional'].includes(s.dimension)?scheduleAccents.forest:s.dimension==='Adventure'?scheduleAccents.olive:['Intellectual','Social'].includes(s.dimension)?scheduleAccents.teal:scheduleAccents.neutral;}
 export default function Schedule(){
  const d=useData(),r=useRouter(),{colors,dark,tint}=useTheme(),now=useClock(),params=useLocalSearchParams<{date?:string}>(),[date,setDate]=useState(params.date&&validDate(params.date)?params.date:localDate()),[input,setInput]=useState(date),[options,setOptions]=useState(false);
- const scroll=useRef<ScrollView>(null),[timelineTop,setTimelineTop]=useState(0),{fontScale}=useWindowDimensions(),insets=useSafeAreaInsets();
+ const jumpedDate=useRef(''),scroll=useRef<ScrollView>(null),[timelineTop,setTimelineTop]=useState(0),{fontScale}=useWindowDimensions(),insets=useSafeAreaInsets();
  let availability;try{availability=dayWindow(date,d.preferences.from,d.preferences.to);}catch{availability=dayWindow(date);}
  const layout=timelineLayout(date,availability,d.sessions,v.pixelsPerMinute*Math.max(1,fontScale)),monday=mondayOf(date),isToday=date===localDate(new Date(now));
  const nowVisible=isToday&&now>=layout.window.start&&now<=layout.window.end,nowY=layout.y(now),dayStart=atLocal(date,'00:00'),dayEnd=atLocal(shiftDay(date,1),'00:00');
  const deadlines=d.tasks.filter(t=>!t.completed&&t.deadline!==null&&t.deadline>=dayStart&&t.deadline<dayEnd).sort((a,b)=>a.deadline!-b.deadline!);
  const ticks:number[]=[];for(let tick=layout.window.start;tick<layout.window.end;tick+=30*60000)ticks.push(tick);
- function choose(value:string){setDate(value);setInput(value);scroll.current?.scrollTo({y:0,animated:false});}
+ useEffect(()=>{if(!d.ready||!nowVisible||!timelineTop||jumpedDate.current===date)return;const frame=requestAnimationFrame(()=>{scroll.current?.scrollTo({y:Math.max(0,timelineTop+nowY-150),animated:false});jumpedDate.current=date;});return()=>cancelAnimationFrame(frame);},[d.ready,nowVisible,timelineTop,nowY,date]);
+ function choose(value:string){jumpedDate.current='';setDate(value);setInput(value);scroll.current?.scrollTo({y:0,animated:false});}
  function jump(){if(!isToday){choose(localDate(new Date(now)));return;}scroll.current?.scrollTo({y:Math.max(0,timelineTop+nowY-180),animated:false});}
  const add=()=>r.push({pathname:'/plan',params:{date}});
  return <SafeAreaView edges={['top','left','right']} style={{flex:1,backgroundColor:colors.background}}>
