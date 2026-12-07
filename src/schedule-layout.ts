@@ -17,7 +17,7 @@ export function timelineLayout(date:string,availability:Interval,sessions:Sessio
  // Buffer stripes never cover real events. Merge duplicate padding shared by adjacent plans.
  const merged:Interval[]=[];for(const i of proposed.sort((a,b)=>a.start-b.start)){const previous=merged[merged.length-1];if(previous&&i.start<=previous.end)previous.end=Math.max(previous.end,i.end);else merged.push({...i});}
  const buffers:Interval[]=[];for(const buffer of merged){let pieces=[buffer];for(const event of events){pieces=pieces.flatMap(p=>!overlaps(p,event)?[p]:[{start:p.start,end:Math.min(p.end,event.start)},{start:Math.max(p.start,event.end),end:p.end}].filter(i=>i.end>i.start));}buffers.push(...pieces);}
- return {window,height:y(window.end),events,buffers,gaps:freeGaps(window,visible),y};
+ return {window,height:y(window.end),events,buffers,gaps:freeGaps(availability,visible),y};
 }
 export function mondayOf(date:string){const weekday=new Date(atLocal(date,'12:00')).getDay();return shiftDay(date,-((weekday+6)%7));}
 export function dayDescription(gaps:Interval[],confirmed:boolean){

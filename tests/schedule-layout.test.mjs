@@ -51,3 +51,10 @@ test('offline native stripe tile is a valid tiny RGBA PNG with transparent and v
  let offset=8,compressed=[];while(offset<image.length){const length=image.readUInt32BE(offset),type=image.subarray(offset+4,offset+8).toString();if(type==='IDAT')compressed.push(image.subarray(offset+8,offset+8+length));offset+=length+12;}
  const pixels=inflateSync(Buffer.concat(compressed));assert.equal(pixels.length,8*(1+8*4));assert.ok(pixels.includes(255));assert.ok(pixels.includes(0));
 });
+
+test('showing an event outside availability never turns surrounding hours into feasible free time',()=>{
+ const availability=dayWindow(date,'09:00','17:00'),result=timelineLayout(date,availability,[session('late','20:00','21:00')]);
+ assert.ok(result.window.end>=at('21:00'));
+ assert.ok(result.gaps.every(g=>g.start>=availability.start&&g.end<=availability.end));
+ assert.equal(result.gaps.at(-1).end,at('17:00'));
+});
