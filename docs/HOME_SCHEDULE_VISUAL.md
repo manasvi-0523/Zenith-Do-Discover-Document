@@ -1,6 +1,6 @@
 # Home and Schedule visual revision
 
-Authoritative references: the owner-supplied EXOPLAN JPEG and zenith_home_design_studio.html, read 7 December 2026. The Studio defaults are mapped verbatim to semantic theme roles, including time-rail colours, radius 22 and event tints 17/18. No separate exported customization file was supplied. Settings accepts the exact two-theme JSON export.
+Authoritative references: the owner-supplied EXOPLAN JPEG and zenith_home_design_studio.html, read 7 December 2026. The Studio defaults are mapped verbatim to semantic theme roles, including time-rail colours, radius 22 and event tints 17/18. A separate zenith-theme-tokens.json export was inspected on 8 December; its conflicting AURA/urgency colours and per-theme radius are awaiting the owner's decision. Settings accepts the exact two-theme JSON export.
 
 ## Implemented
 - Home: menu/avatar/search/bell row; editorial greeting/date/quote on background; compact real priority/deadline; photo-led AURA SideQuest with time window, deterministic recommendation reason, conditional cost estimate, working plan review, alternatives and persistent Not today; compact commitments preview; editable weekly intention and actual experience completion; overlay calendar FAB.
@@ -38,7 +38,7 @@ Source 5a61b68cf71b5c99b69b052628a6c0ec4fff4e48. GitHub CI 47881105292 completed
 
 CI: https://github.com/manasvi-0523/Zenith-Do-Discover-Document/actions/runs/47881105292
 
-Final preview build 793ccfd8-af29-42c5-9be0-6f86ce6ff8f6 was triggered using the existing project, preview profile and managed signing. Status at this documentation checkpoint: QUEUED; no APK from this revision is claimed yet.
+Final preview build 793ccfd8-af29-42c5-9be0-6f86ce6ff8f6 was triggered using the existing project, preview profile and managed signing. Build status verified 8 December 2026: FINISHED. Gradle BUILD SUCCESSFUL in 11m 58s; signed internal release APK uploaded (101.5 MB), version 0.2.0 (1). The completion timestamp was 2026-12-07T18:47:48.184Z. Device installation and visual verification remain pending.
 https://expo.dev/accounts/manasvi0523/projects/zenith/builds/793ccfd8-af29-42c5-9be0-6f86ce6ff8f6
 
 Earlier queued attempts were cancelled before native compilation to incorporate feasibility and visual/accessibility corrections; they are not the current preview.
@@ -46,3 +46,12 @@ Earlier queued attempts were cancelled before native compilation to incorporate 
 Accessibility detail: the Studio violet stays unchanged as the accent. Its small label text on Paper did not meet 4.5:1, so the semantic auraText token minimally blends toward the theme's ink until it does. Validation covers base text, tinted surfaces, AURA buttons/labels, visible time rails and shared card geometry. Compact text actions retain the reference proportions; header/primary actions retain 48px controls. Very short timeline blocks retain true duration, with full accessible names and detail navigation; device touch testing remains required.
 
 The reconnect attempt failed and the environment is now explicitly unavailable. Local source materialization, Android screenshots, runtime workflows, screen-reader checks and measured frame performance could not be performed in this revision. GitHub contains the current implementation; the previously disconnected local checkout may still be older. Reconnect the exact existing repository before syncing, preserve local edits, and compare native Home/Schedule screenshots in both themes before approving this draft.
+
+
+## Installable visual preview
+APK: https://expo.dev/artifacts/eas/PNPiJdIrByF7gfYEAKIVbNurmq3MaSJ3nPOk-1UsU8o.apk
+Source and CI remain the exact verified commit above. Artifact expiry: 21 December 2026.
+
+On 8 December, command execution still failed before starting (managed Windows sandbox backend), Node execution still required an unavailable CODEX_CLI_PATH, and the running-app inventory showed no Android emulator or phone mirror. No native screenshots, device workflow results or runtime performance measurements are claimed.
+
+The newly inspected JSON export sets Night Studio background #000000, surface #242A38, container #21242C, AURA #21B0BA, urgency #D4FF00, radius 27 and tint 17; Paper remains radius 22. These differ from the written violet/amber/shared-geometry requirements. No theme override has been applied while the explicit design decision is pending.
