@@ -65,8 +65,7 @@ function Editor(){
   let id=existing?.id;
   const ok=await d.run(async()=>{
    const v=current.current;await validateStoredPhotos(session.user.id,v.photos);
-   id=await saveMemory(d.db,{id:existing?.id,body:v.body,title:v.title,date:v.date,kind,sessionId,category:v.category,location:v.location,tags:v.tags.split(',').map(t=>t.trim()).filter(Boolean),collectionIds:v.collectionIds,photos:v.photos,captureKey:v.captureKey});
-   await clearDraft(d.db,key);
+   id=await saveMemory(d.db,{id:existing?.id,body:v.body,title:v.title,date:v.date,kind,sessionId,category:v.category,location:v.location,tags:v.tags.split(',').map(t=>t.trim()).filter(Boolean),collectionIds:v.collectionIds,photos:v.photos,captureKey:v.captureKey,draftKey:key});
   });
   if(ok){const removed=savedPhotos.filter(a=>!current.current.photos.some(b=>b.id===a.id));await removeOwnedPhotos(session.user.id,removed).catch(()=>{});r.replace({pathname:'/memory',params:{id:String(id)}});}
   saving.current=false;

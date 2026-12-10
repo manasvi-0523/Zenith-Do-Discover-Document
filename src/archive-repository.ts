@@ -63,7 +63,7 @@ export async function setMemoryCollections(db:SQLiteDatabase,id:number,collectio
   await replaceLinks(tx,id,collectionIds);
  });
 }
-export type MemoryInput={id?:number;body:string;date:string;kind:string;title?:string;location?:string;category?:string;tags?:string[];sessionId?:string|null;collection?:string;collectionIds?:string[];photos?:PhotoAsset[];captureKey?:string};
+export type MemoryInput={id?:number;body:string;date:string;kind:string;title?:string;location?:string;category?:string;tags?:string[];sessionId?:string|null;collection?:string;collectionIds?:string[];photos?:PhotoAsset[];captureKey?:string;draftKey?:string};
 export async function saveMemory(db:SQLiteDatabase,m:MemoryInput):Promise<number>{
  if(m.id!==undefined&&(!Number.isSafeInteger(m.id)||m.id<=0))throw new Error('Invalid memory identifier.');
  if(typeof m.body!=='string'||m.body.length>10000)throw new Error('Writing must be at most 10,000 characters.');
@@ -78,7 +78,7 @@ export async function saveMemory(db:SQLiteDatabase,m:MemoryInput):Promise<number
  }
  let result=0;
  await db.withExclusiveTransactionAsync(async tx=>{
-  if(!m.id&&m.captureKey){const duplicate=await tx.getFirstAsync<{id:number}>('SELECT id FROM memories WHERE capture_key=?',m.captureKey);if(duplicate){result=duplicate.id;return;}}
+  if(!m.id&&m.captureKey){const duplicate=await tx.getFirstAsync<{id:number}>('SELECT id FROM memories WHERE capture_key=?',m.captureKey);if(duplicate){result=duplicate.id;if(m.draftKey)await tx.runAsync('DELETE FROM capture_drafts WHERE key=?',m.draftKey);return;}}
   const existing=m.id?await tx.getFirstAsync<Memory>('SELECT * FROM memories WHERE id=?',m.id):null;
   if(m.id&&!existing)throw new Error('This memory is no longer available.');
   const hasPhoto=m.photos?m.photos.length>0:Boolean(existing&&await tx.getFirstAsync('SELECT id FROM memory_photos WHERE memory_id=?',existing.id));
@@ -98,6 +98,7 @@ export async function saveMemory(db:SQLiteDatabase,m:MemoryInput):Promise<number
   let ids=m.collectionIds;
   if(ids===undefined&&m.collection!==undefined){const name=m.collection.trim();if(name.length>80)throw new Error('Collection name must be at most 80 characters.');if(name){let c=await tx.getFirstAsync<{id:string}>('SELECT id FROM collections WHERE name=? COLLATE NOCASE',name);if(!c){c={id:'memory-'+result};await tx.runAsync('INSERT INTO collections(id,name,created_at) VALUES(?,?,?)',c.id,name,new Date().toISOString());}ids=[c.id];}else ids=[];}
   if(ids)await replaceLinks(tx,result,ids);
+  if(m.draftKey)await tx.runAsync('DELETE FROM capture_drafts WHERE key=?',m.draftKey);
  });
  return result;
 }

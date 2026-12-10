@@ -5,7 +5,7 @@ import {migrate,saveMemory,listMemories,deleteMemory,setFavourite,putSession,lis
 import {putCollection,listCollections,listCollectionLinks,listPhotos,setMemoryCollections,deleteCollection,setCollectionCover} from '../src/archive-repository.ts';
 import {galleryRows,filterArchive,captureDraftKey,calendarDates,shiftMonth} from '../src/archive.ts';
 import {homeOpportunity} from '../src/home-opportunity.ts';
-function adapter(path=':memory:'){const native=new DatabaseSync(path);const db={execAsync:async sql=>native.exec(sql),runAsync:async(sql,...p)=>native.prepare(sql).run(...p),getFirstAsync:async(sql,...p)=>native.prepare(sql).get(...p)??null,getAllAsync:async(sql,...p)=>native.prepare(sql).all(...p),withExclusiveTransactionAsync:async fn=>{native.exec('BEGIN IMMEDIATE');try{await fn(db);native.exec('COMMIT');}catch(e){native.exec('ROLLBACK');throw e;}}};return {db,native};}
+function adapter(path=':memory:'){const native=new DatabaseSync(path);const db={execAsync:async sql=>native.exec(sql),runAsync:async(sql,...p)=>{const result=native.prepare(sql).run(...p);return {...result,lastInsertRowId:Number(result.lastInsertRowid)};},getFirstAsync:async(sql,...p)=>native.prepare(sql).get(...p)??null,getAllAsync:async(sql,...p)=>native.prepare(sql).all(...p),withExclusiveTransactionAsync:async fn=>{native.exec('BEGIN IMMEDIATE');try{await fn(db);native.exec('COMMIT');}catch(e){native.exec('ROLLBACK');throw e;}}};return {db,native};}
 
 const photo=(id='photo-a')=>({id,uri:'file:///private/zenith-media/account/'+id+'.jpg',width:1200,height:1600,position:0,mime:'image/jpeg'});
 const writing={body:'An ordinary afternoon',date:'2026-12-10',kind:'memory'};
