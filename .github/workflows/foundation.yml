@@ -1,9 +1,9 @@
 name: Zenith foundation checks
 on:
   push:
-    branches: [feat/zenith-foundation]
+    branches: [feat/zenith-foundation, feat/zenith-product-refinement]
   pull_request:
-    branches: [main]
+    branches: [main, feat/zenith-foundation]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,7 +20,9 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npx expo install --check
-      - run: npx --yes expo-doctor@latest
+      - run: node scripts/check-expo-doctor.mjs
+      - name: Record SDK media module compatibility
+        run: node -e "const m=require('expo/bundledNativeModules.json'); console.log(JSON.stringify(Object.fromEntries(Object.entries(m).filter(([k])=>/expo-(image|audio|video|file-system)/.test(k)))));"
       - run: npm run native:check
       - run: npm run export:android
       - name: Dependency audit
