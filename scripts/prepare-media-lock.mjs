@@ -1,0 +1,12 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+const before=JSON.parse(readFileSync('package-lock.json','utf8'));
+const pkg=JSON.parse(readFileSync('package.json','utf8'));
+Object.assign(pkg.dependencies,{'expo-image-picker':'57.0.22','expo-file-system':'57.0.7'});
+writeFileSync('package.json',JSON.stringify(pkg,null,2)+'\n');
+const result=spawnSync('npm',['install','--package-lock-only','--ignore-scripts'],{stdio:'inherit',timeout:180000});
+if(result.status!==0)process.exit(result.status??1);
+const after=JSON.parse(readFileSync('package-lock.json','utf8'));
+const changed=Object.fromEntries(Object.entries(after.packages).filter(([path,value])=>JSON.stringify(value)!==JSON.stringify(before.packages[path])));
+const removed=Object.keys(before.packages).filter(path=>!(path in after.packages));
+console.log('ZENITH_MEDIA_LOCK_PATCH:'+JSON.stringify({changed,removed}));

@@ -5,3 +5,7 @@ import './secure.test.mjs';
 import './aura.test.mjs';
 import './design.test.mjs';
 import './schedule-layout.test.mjs';
+import './archive.test.mjs';
+import './lifecycle.test.mjs';
+import './journeys.test.mjs';
+import './capture-draft.test.mjs';
