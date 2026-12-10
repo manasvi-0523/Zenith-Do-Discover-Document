@@ -1,6 +1,9 @@
 import type {SQLiteDatabase} from 'expo-sqlite';
-import {conflicts,occupied,validateSession,validDate,type Session,type Task,type Status} from './domain.ts';
-export type Memory={id:number;body:string;occurred_on:string;created_at:string;kind:string;favourite:number;session_id:string|null;collection:string};
+import {conflicts,occupied,validateSession,type Session,type Task,type Status} from './domain.ts';
+import {migrateArchive} from './archive-repository.ts';
+import type {Memory} from './archive.ts';
+export type {Memory} from './archive.ts';
+export {saveMemory} from './archive-repository.ts';
 export async function migrate(db:SQLiteDatabase){
  await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
  await db.withExclusiveTransactionAsync(async tx=>{
@@ -18,9 +21,10 @@ export async function migrate(db:SQLiteDatabase){
    CREATE TABLE IF NOT EXISTS saved_items(activity_id TEXT PRIMARY KEY,created_at TEXT NOT NULL);
    CREATE TABLE IF NOT EXISTS preferences(key TEXT PRIMARY KEY,value TEXT NOT NULL);
    CREATE TABLE IF NOT EXISTS capture_drafts(key TEXT PRIMARY KEY,value TEXT NOT NULL);
-   PRAGMA user_version = 2;`);
+`);
   const sessionColumns=await tx.getAllAsync<{name:string}>('PRAGMA table_info(sessions)');
   if(!sessionColumns.some(c=>c.name==='completedAt'))await tx.execAsync('ALTER TABLE sessions ADD COLUMN completedAt INTEGER');
+  await migrateArchive(tx);
  });
 }
 export async function listSessions(db:SQLiteDatabase){return db.getAllAsync<Session>('SELECT * FROM sessions ORDER BY start,id');}
@@ -49,13 +53,6 @@ export async function putTask(db:SQLiteDatabase,t:Task){
 }
 export const savedItems=(db:SQLiteDatabase)=>db.getAllAsync<{activity_id:string}>('SELECT activity_id FROM saved_items');
 export async function setSaved(db:SQLiteDatabase,id:string,saved:boolean){if(saved)await db.runAsync('INSERT OR IGNORE INTO saved_items VALUES(?,?)',id,new Date().toISOString());else await db.runAsync('DELETE FROM saved_items WHERE activity_id=?',id);}
-export async function saveMemory(db:SQLiteDatabase,m:{body:string;date:string;kind:string;sessionId?:string|null;id?:number;collection?:string;captureKey?:string}){
- if(!m.body.trim()||m.body.length>10000)throw new Error('Write 1–10,000 characters.');
- if(!validDate(m.date))throw new Error('Choose a real date (YYYY-MM-DD).');
- if((m.collection??'').length>80)throw new Error('Collection name must be at most 80 characters.');
- if(m.id){await db.runAsync('UPDATE memories SET body=?,occurred_on=?,kind=?,collection=? WHERE id=?',m.body.trim(),m.date,m.kind,m.collection??'',m.id);}
- else await db.runAsync('INSERT INTO memories(body,occurred_on,created_at,kind,session_id,collection,capture_key) VALUES(?,?,?,?,?,?,?) ON CONFLICT DO NOTHING',m.body.trim(),m.date,new Date().toISOString(),m.kind,m.sessionId??null,m.collection??'',m.captureKey??null);
-}
 export const listMemories=(db:SQLiteDatabase)=>db.getAllAsync<Memory>('SELECT * FROM memories ORDER BY occurred_on DESC,id DESC LIMIT 1000');
 export const deleteMemory=(db:SQLiteDatabase,id:number)=>db.runAsync('DELETE FROM memories WHERE id=?',id);
 export const setFavourite=(db:SQLiteDatabase,id:number,value:boolean)=>db.runAsync('UPDATE memories SET favourite=? WHERE id=?',value?1:0,id);

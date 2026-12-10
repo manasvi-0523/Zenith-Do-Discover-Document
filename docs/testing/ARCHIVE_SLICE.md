@@ -1,0 +1,19 @@
+# Journal / Canvas first functional slice
+
+Implementation includes Memories / Collections / Favourites, deterministic chronological gallery rows, a persisted list alternative, metadata search, month/date browsing, memory detail, multi-collection membership and album covers. Canvas accepts optional titles, text or photo-only records, camera/gallery input, up to eight images, native optional single-image crop, order changes, removal, account-local photo files and recoverable drafts keyed by experience. Save opens the shared original memory. Private wellness retains its store and moves to Private check-in.
+
+Home's primary opportunity now requires at least 45 minutes and a feasible candidate including preparation buffers. Work-session creation uses the session kind.
+
+Native status: BLOCKED. The desktop execution service disconnected and no ADB/emulator screenshot or runtime result has been produced for this source. The earlier installed APK predates these changes. System font pairing remains provisional, audio/video and Journey entities remain missing, showcase seeding is not implemented and reference fidelity has not passed native comparison.
+
+## Device acceptance to run
+
+1. Upgrade without uninstalling; verify existing IDs, writing, favourites, plans and private check-ins.
+2. Add a photo-only memory, an eight-photo memory and writing without a title; restart and inspect.
+3. Deny camera, cancel picker, enable Android Don't keep activities and recover the correct experience draft.
+4. Reorder and remove photos, save, edit, discard; check no original photo is deleted before approval.
+5. Add one memory to two collections, choose covers, rename and delete one album; original remains.
+6. Verify favourites across Journal, detail and Journey; search metadata and browse leap-year dates.
+7. Inspect Paper and Night at small/large text, TalkBack reading order and reduced motion.
+8. Measure gallery scrolling, image memory, startup and save latency on the actual device.
+9. Test deletion cleanup and explain the metadata-only export limitation.

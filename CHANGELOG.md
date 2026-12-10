@@ -4,3 +4,11 @@
 - Preserve foundation baseline 4f111534 on a dedicated implementation branch.
 - Record full owner directive, source/infrastructure audit and requirement traceability.
 - Run CI on the refinement branch and stacked PR; retry Expo Doctor once only after its known upstream Directory response error, without disabling checks.
+
+### Journal / Canvas slice
+- Add a shared local archive model, ordered photographs and many-to-many collections.
+- Add Journal gallery, favourites, date browsing and collection management; preserve SecureStore wellness in Private check-in.
+- Add optional-title text/photo capture, native camera/gallery, reordering, single-photo crop and experience-specific drafts.
+- Apply the latest category palette and warm charcoal theme values.
+- Require 45-minute Home windows and use the correct work-session kind.
+- Native visuals, lifecycle tests, audio/video, real Journey entities, cloud media and showcase mode remain unfinished.

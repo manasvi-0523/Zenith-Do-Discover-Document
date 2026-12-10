@@ -8,7 +8,7 @@ import {Copy,TapIcon,TextAction,Surface,Action,FloatingButton} from '../../src/v
 import {useData} from '../../src/data';
 import {useClock} from '../../src/use-clock';
 import {localDate,atLocal,shiftDay,dayWindow,freeGaps,priority,timeLabel} from '../../src/domain';
-import {rankActivities} from '../../src/catalog';
+import {homeOpportunity} from '../../src/home-opportunity';
 import {writePreference} from '../../src/repository';
 import {useTheme} from '../../src/theme';
 import {visual as v,dimensions,mix} from '../../src/theme-tokens';
@@ -17,8 +17,8 @@ export default function Home(){
  const router=useRouter(),d=useData(),now=useClock(),{colors}=useTheme(),[alternative,setAlternative]=useState(0),[failedPhoto,setFailedPhoto]=useState('');
  const {sessions,tasks,preferences:p}=d,date=localDate(new Date(now));
  let gaps:ReturnType<typeof freeGaps>=[];try{gaps=freeGaps(dayWindow(date,p.from,p.to),sessions,now);}catch{}
- const gap=p.availabilityConfirmed?gaps.find(g=>(g.end-g.start)/60000>=15+2*p.buffer):undefined;
- const options=gap?rankActivities({interests:p.interests},gap,p.buffer):[],suggestion=p.dismissed===date?undefined:options[alternative%Math.max(1,options.length)];
+ const opportunity=p.availabilityConfirmed?homeOpportunity(gaps,p.interests,p.buffer):undefined,gap=opportunity?.gap;
+ const options=opportunity?.options??[],suggestion=p.dismissed===date?undefined:options[alternative%Math.max(1,options.length)];
  const important=priority(tasks,now),hour=new Date(now).getHours(),end=atLocal(shiftDay(date,1),'00:00');
  const today=sessions.filter(s=>s.end>atLocal(date,'00:00')&&s.start<end&&s.status!=='abandoned'&&s.status!=='paused').sort((a,b)=>a.start-b.start);
  const preview=today.filter(s=>s.end>now).slice(0,3),last=today.filter(s=>s.status==='completed'&&s.end<=now).at(-1);

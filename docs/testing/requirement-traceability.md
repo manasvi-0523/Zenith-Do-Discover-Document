@@ -1,4 +1,4 @@
-# Requirement traceability — baseline
+# Requirement traceability — refinement in progress
 
 Authority: [full directive](../product/product-specification.md). Rows enumerate explicit bullets, imperative paragraphs and requirement tables. A requirement may span related rows. No UI row is certified from source alone. The implementation column is separate from PASS/FAIL/BLOCKED verification. See [baseline audit](BASELINE_AUDIT.md) for actually executed/configuration PASS evidence; statuses below conservatively describe full requirement acceptance.
 
@@ -305,54 +305,54 @@ Authority: [full directive](../product/product-specification.md). Rows enumerate
 | R299 | §10 Plan this experience. | Partial | BLOCKED | app/(tabs)/discover.tsx; app/activity.tsx; src/catalog.ts | tests/domain.test.mjs; scenario A |
 | R300 | §10 External organizer link when applicable. | Partial | BLOCKED | app/(tabs)/discover.tsx; app/activity.tsx; src/catalog.ts | tests/domain.test.mjs; scenario A |
 | R301 | §10 Do not invent live availability, event bookings, organizer partnerships or verified ratings. | Partial | BLOCKED | app/(tabs)/discover.tsx; app/activity.tsx; src/catalog.ts | tests/domain.test.mjs; scenario A |
-| R302 | §11 Implement the approved unified creative capture experience. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R303 | §11 Lemon8 for editorial composition. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
+| R302 | §11 Implement the approved unified creative capture experience. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R303 | §11 Lemon8 for editorial composition. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
 | R304 | §11 Instagram for media selection. | Unimplemented | FAIL | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
 | R305 | §11 Threads for compact attachment controls. | Unimplemented | FAIL | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R306 | §11 Retro for personal photographic storytelling. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R307 | §11 Polarsteps for journey updates. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R308 | §11 Strava for documenting completed experiences. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
+| R306 | §11 Retro for personal photographic storytelling. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R307 | §11 Polarsteps for journey updates. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R308 | §11 Strava for documenting completed experiences. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
 | R309 | §11 Camera. | Unimplemented | FAIL | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R310 | §11 Gallery. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R311 | §11 Write. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R312 | §11 Record. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R313 | §11 Plan. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R314 | §11 Task. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R315 | §11 Bucket list. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R316 | §11 Ask AURA. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R317 | §11 Preserve other existing approved entry points where applicable. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R318 | §11 Support: | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
+| R310 | §11 Gallery. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R311 | §11 Write. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R312 | §11 Record. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R313 | §11 Plan. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R314 | §11 Task. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R315 | §11 Bucket list. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R316 | §11 Ask AURA. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R317 | §11 Preserve other existing approved entry points where applicable. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R318 | §11 Support: | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
 | R319 | §11 Optional media-first creation. | Unimplemented | FAIL | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R320 | §11 Multiple photographs. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
+| R320 | §11 Multiple photographs. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
 | R321 | §11 Video attachments where supported. | Unimplemented | FAIL | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
 | R322 | §11 Camera capture. | Unimplemented | FAIL | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
 | R323 | §11 Media preview. | Unimplemented | FAIL | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
 | R324 | §11 Optional crop. | Unimplemented | FAIL | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
 | R325 | §11 Reordering. | Unimplemented | FAIL | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
 | R326 | §11 Removing attachments. | Unimplemented | FAIL | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R327 | §11 Optional title. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R328 | §11 Free writing. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
+| R327 | §11 Optional title. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R328 | §11 Free writing. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
 | R329 | §11 Audio recording. | Unimplemented | FAIL | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
 | R330 | §11 Audio preview. | Unimplemented | FAIL | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
 | R331 | §11 Compact attachment toolbar. | Unimplemented | FAIL | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R332 | §11 Draft preservation. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R333 | §11 Contextual metadata. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R334 | §11 Explicit save action. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R335 | §11 Provide compact context chips for: | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R336 | §11 Date. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R337 | §11 Location. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R338 | §11 Experience. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R339 | §11 Journey. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R340 | §11 Collection. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R341 | §11 Category. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R342 | §11 Do not require photographs or titles for simple written memories. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R343 | §11 Allow users to capture a quick thought in seconds. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R344 | §11 Structuring reflections. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R345 | §11 Drafting captions. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R346 | §11 Suggesting relevant metadata. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R347 | §11 Connecting memories to experiences. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R348 | §11 Suggesting reflection prompts. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
-| R349 | §11 Never overwrite the user's writing or save AI-generated content without confirmation. | Partial | BLOCKED | app/create-sheet.tsx; app/capture.tsx | Scenario B/C/D |
+| R332 | §11 Draft preservation. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R333 | §11 Contextual metadata. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R334 | §11 Explicit save action. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R335 | §11 Provide compact context chips for: | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R336 | §11 Date. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R337 | §11 Location. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R338 | §11 Experience. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R339 | §11 Journey. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R340 | §11 Collection. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R341 | §11 Category. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R342 | §11 Do not require photographs or titles for simple written memories. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R343 | §11 Allow users to capture a quick thought in seconds. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R344 | §11 Structuring reflections. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R345 | §11 Drafting captions. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R346 | §11 Suggesting relevant metadata. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R347 | §11 Connecting memories to experiences. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R348 | §11 Suggesting reflection prompts. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
+| R349 | §11 Never overwrite the user's writing or save AI-generated content without confirmation. | First slice implemented; full requirement pending | BLOCKED | src/archive.ts; src/archive-repository.ts; app/(tabs)/journal.tsx; app/capture.tsx; docs/testing/ARCHIVE_SLICE.md | CI verification pending; native/device acceptance BLOCKED; audio/video and rediscovery missing |
 | R350 | §12 Supporting reference: Strava's completed-experience documentation. | Journey entities/chapters unimplemented | FAIL | app/(tabs)/journey.tsx | Scenario A |
 | R351 | §12 Cinematic Journey covers. | Journey entities/chapters unimplemented | FAIL | app/(tabs)/journey.tsx | Scenario A |
 | R352 | §12 Journey titles. | Journey entities/chapters unimplemented | FAIL | app/(tabs)/journey.tsx | Scenario A |
