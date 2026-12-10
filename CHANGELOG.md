@@ -14,3 +14,8 @@
 - Native visuals, lifecycle tests, audio/video, real Journey entities, cloud media and showcase mode remain unfinished.
 
 - Validate commitment state transitions; cancelled/completed records require explicit restoration, and editing a completed commitment preserves its completion timestamp.
+
+### Living atlas and continuity
+- Add real Journeys, intentions, chapter covers, linked commitments, original memory chapters, personal milestones and bucket-list aspirations.
+- Preserve the former records and Life Insights view; connect approved plans and Canvas captures by stable Journey IDs.
+- Validate foreign keys, retry behavior and deletion isolation in SQLite scenarios.

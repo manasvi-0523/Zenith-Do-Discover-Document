@@ -13,7 +13,7 @@ type Entry={type:'memories';row:GalleryRow}|{type:'collection';collection:Collec
 export default function Journal(){
  const d=useData(),r=useRouter(),{colors}=useTheme(),[tab,setTab]=useState('Memories'),[query,setQuery]=useState(''),[search,setSearch]=useState(false),[calendar,setCalendar]=useState(false),[date,setDate]=useState(''),[month,setMonth]=useState(localDate().slice(0,7));
  const list=d.preferences.archiveView==='list';
- const memories=useMemo(()=>filterArchive(d.memories,{query,date,favourites:tab==='Favourites'},d.collectionLinks,d.collections,d.sessions),[d.memories,d.collectionLinks,d.collections,d.sessions,query,date,tab]);
+ const memories=useMemo(()=>filterArchive(d.memories,{query,date,favourites:tab==='Favourites'},d.collectionLinks,d.collections,d.sessions,{journeys:d.journeys,links:d.journeyMemories}),[d.journeys,d.journeyMemories,d.memories,d.collectionLinks,d.collections,d.sessions,query,date,tab]);
  const rows:Entry[]=tab==='Collections'?d.collections.filter(c=>!query||c.name.toLowerCase().includes(query.toLowerCase())).map(collection=>({type:'collection',collection})):galleryRows(memories,d.photos,list).map(row=>({type:'memories',row}));
  const header=<><Row><View style={{flex:1}}><Body muted>YOUR LIFE, KEPT CLOSE</Body><Title>Journal.</Title></View><IconButton name="search-outline" label="Search your memories" onPress={()=>setSearch(!search)}/><IconButton name="calendar-outline" label="Browse memories by date" onPress={()=>setCalendar(!calendar)}/></Row><Body>Small moments. A life that is yours.</Body>
  <Row>{['Memories','Collections','Favourites'].map(t=><Chip key={t} label={t} selected={tab===t} onPress={()=>setTab(t)}/>)}</Row>

@@ -19,6 +19,7 @@ function Detail(){
  <Row>{[m.location,m.category==='Neutral'?'Routine':m.category,...JSON.parse(m.tags) as string[]].filter(Boolean).map((label,index)=><View key={index} style={{paddingVertical:8,paddingHorizontal:12,borderRadius:20,backgroundColor:colors.container}}><Body muted>{label}</Body></View>)}</Row>
  {d.error&&<ErrorCard message={d.error}/>}
  <Row><IconButton name={m.favourite?'heart':'heart-outline'} label={m.favourite?'Remove favourite':'Keep as favourite'} onPress={()=>{if(!d.busy)void d.run(()=>setFavourite(d.db,m.id,!m.favourite));}}/><Body>{m.favourite?'Kept as a favourite':'Keep this close'}</Body></Row>
+ <Row>{d.journeys.filter(j=>d.journeyMemories.some(l=>l.journey_id===j.id&&l.memory_id===m.id)).map(j=><Chip key={j.id} label={j.title} onPress={()=>r.push({pathname:'/journey-detail',params:{id:j.id}})}/>)}</Row>
  <Button label="Edit memory" onPress={()=>r.push({pathname:'/capture',params:{id:String(m.id)}})}/>
  <Row>{d.collections.filter(c=>membership.includes(c.id)).map(c=><Chip key={c.id} label={c.name} onPress={()=>r.push({pathname:'/collection',params:{id:c.id}})}/>)}</Row>
  <Button secondary label={manage?'Close collection choices':'Manage collections'} onPress={()=>setManage(!manage)}/>

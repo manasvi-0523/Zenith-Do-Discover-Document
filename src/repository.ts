@@ -1,5 +1,6 @@
 import type {SQLiteDatabase} from 'expo-sqlite';
 import {conflicts,occupied,validateSession,type Session,type Task,type Status} from './domain.ts';
+import {migrateJourneys,replaceJourneyLinks,linkAspiration} from './journey-repository.ts';
 import {assertTransition} from './lifecycle.ts';
 import {migrateArchive} from './archive-repository.ts';
 import type {Memory} from './archive.ts';
@@ -26,10 +27,11 @@ export async function migrate(db:SQLiteDatabase){
   const sessionColumns=await tx.getAllAsync<{name:string}>('PRAGMA table_info(sessions)');
   if(!sessionColumns.some(c=>c.name==='completedAt'))await tx.execAsync('ALTER TABLE sessions ADD COLUMN completedAt INTEGER');
   await migrateArchive(tx);
+  await migrateJourneys(tx);
  });
 }
 export async function listSessions(db:SQLiteDatabase){return db.getAllAsync<Session>('SELECT * FROM sessions ORDER BY start,id');}
-export async function putSession(db:SQLiteDatabase,s:Session,expectedRevision?:number){
+export async function putSession(db:SQLiteDatabase,s:Session,expectedRevision?:number,journeyIds?:string[],aspirationId?:string){
  validateSession(s);
  await db.withExclusiveTransactionAsync(async tx=>{
   const existing=await tx.getFirstAsync<Session>('SELECT * FROM sessions WHERE approvalKey=?',s.approvalKey);
@@ -46,6 +48,8 @@ export async function putSession(db:SQLiteDatabase,s:Session,expectedRevision?:n
   }
   await tx.runAsync('INSERT INTO sessions(id,title,start,end,kind,status,activityId,taskId,buffer,dimension,revision,approvalKey,completedAt) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,start=excluded.start,end=excluded.end,kind=excluded.kind,status=excluded.status,activityId=excluded.activityId,taskId=excluded.taskId,buffer=excluded.buffer,dimension=excluded.dimension,revision=excluded.revision,completedAt=excluded.completedAt',
    s.id,s.title.trim(),s.start,s.end,s.kind,s.status,s.activityId,s.taskId,s.buffer,s.dimension,(expectedRevision??0)+1,s.approvalKey,completedAt);
+  if(journeyIds)await replaceJourneyLinks(tx,'session',s.id,journeyIds);
+  if(aspirationId)await linkAspiration(tx,aspirationId,s.id,journeyIds);
  });
 }
 export async function changeStatus(db:SQLiteDatabase,s:Session,status:Status){await putSession(db,{...s,status,completedAt:status==='completed'?(s.completedAt??Date.now()):null},s.revision);}

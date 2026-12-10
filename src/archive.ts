@@ -6,9 +6,9 @@ export const memoryKinds=['memory','writing','experience','achievement','idea','
 export const categories=['Creative','Physical','Adventure','Intellectual','Social','Professional','Contribution','Personal','Neutral'] as const;
 export type ArchiveFilter={query?:string;date?:string;favourites?:boolean;collectionId?:string};
 export function memoryHeading(m:Pick<Memory,'title'|'body'|'kind'>){return m.title||m.body.split('\n').find(x=>x.trim())?.slice(0,100)||'A moment worth keeping';}
-export function filterArchive(memories:Memory[],filter:ArchiveFilter,links:CollectionLink[],collections:Collection[],sessions:{id:string;title:string}[]){
+export function filterArchive(memories:Memory[],filter:ArchiveFilter,links:CollectionLink[],collections:Collection[],sessions:{id:string;title:string}[],journeyContext?:{journeys:{id:string;title:string}[];links:{journey_id:string;memory_id:number}[]}){
  const q=(filter.query??'').trim().toLocaleLowerCase();
- return memories.filter(m=>(!filter.date||m.occurred_on===filter.date)&&(!filter.favourites||Boolean(m.favourite))&&(!filter.collectionId||links.some(l=>l.memory_id===m.id&&l.collection_id===filter.collectionId))&&(!q||[m.title,m.body,m.kind,m.category,m.location,m.occurred_on,m.tags,sessions.find(s=>s.id===m.session_id)?.title??'',...links.filter(l=>l.memory_id===m.id).map(l=>collections.find(c=>c.id===l.collection_id)?.name??'')].join(' ').toLocaleLowerCase().includes(q)));
+ return memories.filter(m=>(!filter.date||m.occurred_on===filter.date)&&(!filter.favourites||Boolean(m.favourite))&&(!filter.collectionId||links.some(l=>l.memory_id===m.id&&l.collection_id===filter.collectionId))&&(!q||[...(journeyContext?.links.filter(l=>l.memory_id===m.id).map(l=>journeyContext.journeys.find(j=>j.id===l.journey_id)?.title??'')??[]),m.title,m.body,m.kind,m.category,m.location,m.occurred_on,m.tags,sessions.find(s=>s.id===m.session_id)?.title??'',...links.filter(l=>l.memory_id===m.id).map(l=>collections.find(c=>c.id===l.collection_id)?.name??'')].join(' ').toLocaleLowerCase().includes(q)));
 }
 export type GalleryRow={key:string;month:string;items:Memory[]};
 /** Consecutive pairs preserve chronological and screen-reader order; no random reflow. */
@@ -22,7 +22,7 @@ export function galleryRows(memories:Memory[],photos:PhotoAsset[],list=false):Ga
   else{flush();pending=m;}
  }flush();return rows;
 }
-export function captureDraftKey(id:number|undefined,kind:string,sessionId?:string|null){return id?'edit-'+id:sessionId?'new-'+kind+'-session-'+sessionId:'new-'+kind;}
+export function captureDraftKey(id:number|undefined,kind:string,sessionId?:string|null,journeyId?:string){return id?'edit-'+id:sessionId?'new-'+kind+'-session-'+sessionId :journeyId?'new-'+kind+'-journey-'+journeyId:'new-'+kind;}
 
 export function calendarDates(month:string):Array<string|null>{
  if(!/^\d{4}-\d{2}$/.test(month))return [];

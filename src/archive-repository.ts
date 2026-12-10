@@ -1,4 +1,5 @@
 import type {SQLiteDatabase} from 'expo-sqlite';
+import {replaceJourneyLinks} from './journey-repository.ts';
 import {validDate} from './domain.ts';
 import {categories,type Memory,type PhotoAsset,type Collection,type CollectionLink} from './archive.ts';
 type SQL=Pick<SQLiteDatabase,'execAsync'|'getAllAsync'|'getFirstAsync'|'runAsync'>;
@@ -27,11 +28,12 @@ export async function migrateArchive(tx:SQL){
   CREATE TABLE IF NOT EXISTS collection_memories(collection_id TEXT NOT NULL REFERENCES collections(id) ON DELETE CASCADE,memory_id INTEGER NOT NULL REFERENCES memories(id) ON DELETE CASCADE,PRIMARY KEY(collection_id,memory_id));
   CREATE INDEX IF NOT EXISTS collection_memory_lookup ON collection_memories(memory_id,collection_id);
   CREATE TABLE IF NOT EXISTS memory_photos(id TEXT PRIMARY KEY,memory_id INTEGER NOT NULL REFERENCES memories(id) ON DELETE CASCADE,uri TEXT NOT NULL,width INTEGER NOT NULL CHECK(width>0),height INTEGER NOT NULL CHECK(height>0),position INTEGER NOT NULL CHECK(position>=0),mime TEXT NOT NULL,UNIQUE(memory_id,position));
-  CREATE INDEX IF NOT EXISTS photo_memory ON memory_photos(memory_id,position);`);
+  CREATE INDEX IF NOT EXISTS photo_memory ON memory_photos(memory_id,position);
+  CREATE UNIQUE INDEX IF NOT EXISTS photo_uri ON memory_photos(uri);`);
  if((version?.user_version??0)<3)await tx.execAsync(`
   INSERT OR IGNORE INTO collections(id,name,created_at) SELECT 'legacy-'||MIN(id),trim(collection),MIN(created_at) FROM memories WHERE length(trim(collection))>0 GROUP BY trim(collection) COLLATE NOCASE;
   INSERT OR IGNORE INTO collection_memories(collection_id,memory_id) SELECT c.id,m.id FROM memories m JOIN collections c ON c.name=trim(m.collection) COLLATE NOCASE WHERE length(trim(m.collection))>0;`);
- await tx.execAsync('PRAGMA user_version = 3;');
+ if((version?.user_version??0)<3)await tx.execAsync('PRAGMA user_version = 3;');
 }
 export const listCollections=(db:SQLiteDatabase)=>db.getAllAsync<Collection>('SELECT * FROM collections ORDER BY name COLLATE NOCASE,id');
 export const listCollectionLinks=(db:SQLiteDatabase)=>db.getAllAsync<CollectionLink>('SELECT * FROM collection_memories ORDER BY collection_id,memory_id');
@@ -63,7 +65,7 @@ export async function setMemoryCollections(db:SQLiteDatabase,id:number,collectio
   await replaceLinks(tx,id,collectionIds);
  });
 }
-export type MemoryInput={id?:number;body:string;date:string;kind:string;title?:string;location?:string;category?:string;tags?:string[];sessionId?:string|null;collection?:string;collectionIds?:string[];photos?:PhotoAsset[];captureKey?:string;draftKey?:string};
+export type MemoryInput={id?:number;body:string;date:string;kind:string;title?:string;location?:string;category?:string;tags?:string[];sessionId?:string|null;collection?:string;collectionIds?:string[];journeyIds?:string[];photos?:PhotoAsset[];captureKey?:string;draftKey?:string};
 export async function saveMemory(db:SQLiteDatabase,m:MemoryInput):Promise<number>{
  if(m.id!==undefined&&(!Number.isSafeInteger(m.id)||m.id<=0))throw new Error('Invalid memory identifier.');
  if(typeof m.body!=='string'||m.body.length>10000)throw new Error('Writing must be at most 10,000 characters.');
@@ -98,6 +100,8 @@ export async function saveMemory(db:SQLiteDatabase,m:MemoryInput):Promise<number
   let ids=m.collectionIds;
   if(ids===undefined&&m.collection!==undefined){const name=m.collection.trim();if(name.length>80)throw new Error('Collection name must be at most 80 characters.');if(name){let c=await tx.getFirstAsync<{id:string}>('SELECT id FROM collections WHERE name=? COLLATE NOCASE',name);if(!c){c={id:'memory-'+result};await tx.runAsync('INSERT INTO collections(id,name,created_at) VALUES(?,?,?)',c.id,name,new Date().toISOString());}ids=[c.id];}else ids=[];}
   if(ids)await replaceLinks(tx,result,ids);
+  if(m.journeyIds)await replaceJourneyLinks(tx,'memory',result,m.journeyIds);
+  else if(!existing&&sessionId)await tx.runAsync('INSERT OR IGNORE INTO journey_memories(journey_id,memory_id) SELECT journey_id,? FROM journey_sessions WHERE session_id=?',result,sessionId);
   if(m.draftKey)await tx.runAsync('DELETE FROM capture_drafts WHERE key=?',m.draftKey);
  });
  return result;
