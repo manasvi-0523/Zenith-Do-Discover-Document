@@ -26,3 +26,6 @@ Commit 867c4ff: GitHub Actions run [48610639203](https://github.com/manasvi-0523
 ## Journey continuity extension
 
 Real Journey records now have intentions, category identity, chapter-photo covers, original memory chapters, linked commitments, explicit personal milestones and bucket-list ideas. Capture and planning carry stable Journey IDs; session-linked capture inherits memberships for review. The former records/insights screen remains available under Tasks & Life Insights. Automated scenarios verify a single approved lifecycle and rollback on missing Journey references. Native route and visual acceptance remain BLOCKED.
+
+
+Commit d5af2a6: [run 48611060293](https://github.com/manasvi-0523/Zenith-Do-Discover-Document/actions/runs/48611060293) PASS, 46 tests. Journey extension commit 2acbc1d: [run 48612578750](https://github.com/manasvi-0523/Zenith-Do-Discover-Document/actions/runs/48612578750) PASS, including the real Journey lifecycle scenarios. The app is now versioned 0.3.0 / Android code 2 to distinguish the next preview from the owner's installed 0.2.0 / code 1.

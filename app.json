@@ -3,7 +3,7 @@
     "name": "Zenith",
     "slug": "zenith",
     "owner": "manasvi0523",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "scheme": "zenith",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
@@ -29,7 +29,8 @@
     },
     "android": {
       "package": "com.manasvi0523.zenith",
-      "allowBackup": false
+      "allowBackup": false,
+      "versionCode": 2
     }
   }
 }

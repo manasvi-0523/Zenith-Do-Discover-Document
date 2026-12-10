@@ -41,11 +41,21 @@ export const listPhotos=(db:SQLiteDatabase)=>db.getAllAsync<PhotoAsset>('SELECT 
 function validId(id:string){return typeof id==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(id);}
 export async function putCollection(db:SQLiteDatabase,c:{id:string;name:string}){
  const name=c.name.trim();if(!validId(c.id)||!name||name.length>80)throw new Error('Choose a collection name of 1–80 characters.');
- const duplicate=await db.getFirstAsync<{id:string}>('SELECT id FROM collections WHERE name=? COLLATE NOCASE',name);
- if(duplicate&&duplicate.id!==c.id)throw new Error('A collection with that name already exists.');
- await db.runAsync('INSERT INTO collections(id,name,created_at) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name',c.id,name,new Date().toISOString());
+ await db.withExclusiveTransactionAsync(async tx=>{
+  const duplicate=await tx.getFirstAsync<{id:string}>('SELECT id FROM collections WHERE name=? COLLATE NOCASE',name);
+  if(duplicate&&duplicate.id!==c.id)throw new Error('A collection with that name already exists.');
+  const old=await tx.getFirstAsync<{name:string}>('SELECT name FROM collections WHERE id=?',c.id);
+  await tx.runAsync('INSERT INTO collections(id,name,created_at) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name',c.id,name,new Date().toISOString());
+  if(old)await tx.runAsync('UPDATE memories SET collection=? WHERE collection=? COLLATE NOCASE',name,old.name);
+ });
 }
-export const deleteCollection=(db:SQLiteDatabase,id:string)=>db.runAsync('DELETE FROM collections WHERE id=?',id);
+export async function deleteCollection(db:SQLiteDatabase,id:string){
+ await db.withExclusiveTransactionAsync(async tx=>{
+  const old=await tx.getFirstAsync<{name:string}>('SELECT name FROM collections WHERE id=?',id);
+  await tx.runAsync('DELETE FROM collections WHERE id=?',id);
+  if(old)await tx.runAsync("UPDATE memories SET collection=COALESCE((SELECT c.name FROM collections c JOIN collection_memories l ON c.id=l.collection_id WHERE l.memory_id=memories.id ORDER BY c.name LIMIT 1),'') WHERE collection=? COLLATE NOCASE",old.name);
+ });
+}
 export async function setCollectionCover(db:SQLiteDatabase,collectionId:string,memoryId:number|null){
  if(memoryId!==null&&!await db.getFirstAsync('SELECT 1 FROM collection_memories WHERE collection_id=? AND memory_id=?',collectionId,memoryId))throw new Error('Choose a memory that belongs to this collection.');
  await db.runAsync('UPDATE collections SET cover_memory_id=? WHERE id=?',memoryId,collectionId);

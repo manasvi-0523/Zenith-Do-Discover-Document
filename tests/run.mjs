@@ -8,3 +8,4 @@ import './schedule-layout.test.mjs';
 import './archive.test.mjs';
 import './lifecycle.test.mjs';
 import './journeys.test.mjs';
+import './capture-draft.test.mjs';

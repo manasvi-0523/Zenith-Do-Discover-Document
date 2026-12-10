@@ -19,3 +19,8 @@
 - Add real Journeys, intentions, chapter covers, linked commitments, original memory chapters, personal milestones and bucket-list aspirations.
 - Preserve the former records and Life Insights view; connect approved plans and Canvas captures by stable Journey IDs.
 - Validate foreign keys, retry behavior and deletion isolation in SQLite scenarios.
+
+### 0.3.0 preview hardening
+- Preserve legacy capture drafts and reject malformed media drafts with explicit recovery/share/discard options.
+- Keep legacy collection labels consistent when albums are renamed or deleted.
+- Bump the preview version to 0.3.0 (Android code 2). Native acceptance and remaining directive work stay open.
