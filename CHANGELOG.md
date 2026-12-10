@@ -26,3 +26,5 @@
 - Bump the preview version to 0.3.0 (Android code 2). Native acceptance and remaining directive work stay open.
 
 - Delete a memory and its edit draft atomically; retain all database content if draft cleanup fails, and surface filesystem cleanup separately.
+
+- Index photo metadata once during gallery layout after the 1,000-memory / 8,000-photo CI benchmark identified repeated full-array scans. Native image/render performance remains unverified.

@@ -13,10 +13,12 @@ export function filterArchive(memories:Memory[],filter:ArchiveFilter,links:Colle
 export type GalleryRow={key:string;month:string;items:Memory[]};
 /** Consecutive pairs preserve chronological and screen-reader order; no random reflow. */
 export function galleryRows(memories:Memory[],photos:PhotoAsset[],list=false):GalleryRow[]{
+ const byMemory=new Map<number,{count:number;first:PhotoAsset}>();
+ for(const photo of photos){if(photo.memory_id===undefined)continue;const entry=byMemory.get(photo.memory_id);if(entry){entry.count++;if(photo.position<entry.first.position)entry.first=photo;}else byMemory.set(photo.memory_id,{count:1,first:photo});}
  const rows:GalleryRow[]=[];let pending:Memory|null=null;
  const flush=()=>{if(pending){rows.push({key:String(pending.id),month:pending.occurred_on.slice(0,7),items:[pending]});pending=null;}};
- for(const m of memories){const p=photos.filter(p=>p.memory_id===m.id),month=m.occurred_on.slice(0,7);
-  const wide=list||p.length>1||(p[0]&&p[0].width/p[0].height>1.35)||m.body.length>240||m.kind==='letter';
+ for(const m of memories){const p=byMemory.get(m.id),month=m.occurred_on.slice(0,7);
+  const wide=list||(p?.count??0)>1||(p&&p.first.width/p.first.height>1.35)||m.body.length>240||m.kind==='letter';
   if(wide){flush();rows.push({key:String(m.id),month,items:[m]});}
   else if(pending&&pending.occurred_on.slice(0,7)===month){rows.push({key:pending.id+'-'+m.id,month,items:[pending,m]});pending=null;}
   else{flush();pending=m;}
