@@ -6,3 +6,4 @@ import './aura.test.mjs';
 import './design.test.mjs';
 import './schedule-layout.test.mjs';
 import './archive.test.mjs';
+import './lifecycle.test.mjs';

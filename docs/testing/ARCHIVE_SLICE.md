@@ -17,3 +17,7 @@ Native status: BLOCKED. The desktop execution service disconnected and no ADB/em
 7. Inspect Paper and Night at small/large text, TalkBack reading order and reduced motion.
 8. Measure gallery scrolling, image memory, startup and save latency on the actual device.
 9. Test deletion cleanup and explain the metadata-only export limitation.
+
+## Executed automated evidence
+
+Commit 867c4ff: GitHub Actions run [48610639203](https://github.com/manasvi-0523/Zenith-Do-Discover-Document/actions/runs/48610639203) PASS — 44 tests, strict TypeScript, Expo SDK dependency compatibility, Expo Doctor, Android native publication metadata and Android JS export. Six dependency audit advisories remain (3 moderate, 3 high); the audit is recorded, not treated as clean. This is not an APK or device acceptance result.

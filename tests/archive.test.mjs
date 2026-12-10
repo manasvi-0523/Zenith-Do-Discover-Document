@@ -78,3 +78,14 @@ test('Home hero rejects shorter windows and accounts for preparation buffers',()
  const result=homeOpportunity([{start:0,end:44*minute},{start:50*minute,end:110*minute}],['Creative'],5);
  assert.equal(result.gap.start,50*minute);assert.ok(result.options.every(a=>a.minutes+10<=60));
 });
+
+test('restoring a cancelled commitment rechecks conflicts and completion timestamps cannot silently change',async()=>{
+ const {db,native}=adapter();await migrate(db);
+ const s={id:'a',title:'Synthetic A',start:2000000,end:4000000,kind:'experience',status:'planned',activityId:null,taskId:null,buffer:5,dimension:'Creative',revision:0,approvalKey:'a'};
+ await putSession(db,s);let current=(await listSessions(db))[0];await change(current,'abandoned');current=(await listSessions(db))[0];
+ await assert.rejects(change(current,'completed'),/cannot move/);
+ await putSession(db,{...s,id:'b',approvalKey:'b'});await assert.rejects(change(current,'planned'),/Conflicts/);
+ const b=(await listSessions(db)).find(s=>s.id==='b');await change(b,'completed');const completed=(await listSessions(db)).find(s=>s.id==='b');
+ await putSession(db,{...completed,title:'Corrected title',completedAt:999},completed.revision);assert.equal((await listSessions(db)).find(s=>s.id==='b').completedAt,completed.completedAt);native.close();
+ async function change(s,status){await putSession(db,{...s,status},s.revision);}
+});

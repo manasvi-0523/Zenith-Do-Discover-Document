@@ -17,7 +17,7 @@ function Editor(){
   const start=atLocal(date,time),duration=Number(minutes),bufferMinutes=Number(buffer);
   if(!Number.isInteger(duration)||duration<1||duration>1440)throw new Error('Duration must be 1–1,440 minutes.');
   const end=endTime?atLocal(endDate||date,endTime):start+duration*60000;
-  const s:Session={id,title,kind,status:existing?.status??'planned',start,end,buffer:bufferMinutes,dimension,activityId:existing?.activityId??a?.id??null,taskId:existing?.taskId??(!taskMode?params.taskId??null:null),revision:existing?.revision??0,approvalKey:existing?.approvalKey??id};
+  const s:Session={id,title,kind,status:existing?.status??'planned',start,end,buffer:bufferMinutes,dimension,activityId:existing?.activityId??a?.id??null,taskId:existing?.taskId??(!taskMode?params.taskId??null:null),revision:existing?.revision??0,approvalKey:existing?.approvalKey??id,completedAt:existing?.completedAt??null};
   if(end<=start)throw new Error('For an overnight plan, enter the next date and an end time.');
   if(!Number.isInteger(bufferMinutes)||bufferMinutes<0||bufferMinutes>120)throw new Error('Buffer must be 0–120 minutes.');
   const collisions=conflicts(occupied(s),d.sessions,s.id);if(collisions.length)throw new Error('Overlaps '+collisions.map(x=>x.title).join(', ')+'. Choose another time; confirmed plans are protected.');

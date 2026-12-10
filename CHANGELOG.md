@@ -12,3 +12,5 @@
 - Apply the latest category palette and warm charcoal theme values.
 - Require 45-minute Home windows and use the correct work-session kind.
 - Native visuals, lifecycle tests, audio/video, real Journey entities, cloud media and showcase mode remain unfinished.
+
+- Validate commitment state transitions; cancelled/completed records require explicit restoration, and editing a completed commitment preserves its completion timestamp.

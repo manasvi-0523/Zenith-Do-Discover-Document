@@ -1,5 +1,6 @@
 import type {SQLiteDatabase} from 'expo-sqlite';
 import {conflicts,occupied,validateSession,type Session,type Task,type Status} from './domain.ts';
+import {assertTransition} from './lifecycle.ts';
 import {migrateArchive} from './archive-repository.ts';
 import type {Memory} from './archive.ts';
 export type {Memory} from './archive.ts';
@@ -36,13 +37,15 @@ export async function putSession(db:SQLiteDatabase,s:Session,expectedRevision?:n
   if(byId&&byId.approvalKey!==s.approvalKey)throw new Error('Plan identity does not match.');
   if(expectedRevision===undefined&&existing){if(existing.id!==s.id)throw new Error('This approval has already been used.');return;}
   if(expectedRevision!==undefined&&(!existing||existing.id!==s.id||existing.revision!==expectedRevision))throw new Error('This plan changed. Open it again before saving.');
+  if(existing)assertTransition(existing.status,s.status);else if(s.status!=='planned')throw new Error('A new commitment must begin as planned.');
+  const completedAt=s.status==='completed'?(existing?.status==='completed'?existing.completedAt??null:Date.now()):null;
   const all=await tx.getAllAsync<Session>('SELECT * FROM sessions');
   if(s.status!=='abandoned'&&s.status!=='paused'){
    const collisions=conflicts(occupied(s),all,s.id);
    if(collisions.length)throw new Error('Conflicts with '+collisions.map(x=>x.title).join(', ')+'. Choose another time.');
   }
   await tx.runAsync('INSERT INTO sessions(id,title,start,end,kind,status,activityId,taskId,buffer,dimension,revision,approvalKey,completedAt) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,start=excluded.start,end=excluded.end,kind=excluded.kind,status=excluded.status,activityId=excluded.activityId,taskId=excluded.taskId,buffer=excluded.buffer,dimension=excluded.dimension,revision=excluded.revision,completedAt=excluded.completedAt',
-   s.id,s.title.trim(),s.start,s.end,s.kind,s.status,s.activityId,s.taskId,s.buffer,s.dimension,(expectedRevision??0)+1,s.approvalKey,s.completedAt??null);
+   s.id,s.title.trim(),s.start,s.end,s.kind,s.status,s.activityId,s.taskId,s.buffer,s.dimension,(expectedRevision??0)+1,s.approvalKey,completedAt);
  });
 }
 export async function changeStatus(db:SQLiteDatabase,s:Session,status:Status){await putSession(db,{...s,status,completedAt:status==='completed'?(s.completedAt??Date.now()):null},s.revision);}

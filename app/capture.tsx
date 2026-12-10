@@ -16,7 +16,7 @@ function Editor(){
  const d=useData(),{session}=useAuth(),r=useRouter(),p=useLocalSearchParams<{id?:string;kind?:string;sessionId?:string;source?:string}>(),existing=d.memories.find(m=>m.id===Number(p.id));
  const kind=existing?.kind??p.kind??'memory',sessionId=existing?.session_id??p.sessionId,linked=d.sessions.find(s=>s.id===sessionId),key=captureDraftKey(existing?.id,kind,sessionId);
  const savedPhotos=d.photos.filter(a=>a.memory_id===existing?.id);
- const initial:Draft={body:existing?.body??'',title:existing?.title??'',date:existing?.occurred_on??localDate(),location:existing?.location??'',category:existing?.category??linked?.dimension??'Neutral',tags:existing?JSON.parse(existing.tags).join(', '):'',collectionIds:d.collectionLinks.filter(l=>l.memory_id===existing?.id).map(l=>l.collection_id),photos:savedPhotos,captureKey:newId()};
+ const initial:Draft={body:existing?.body??'',title:existing?.title??'',date:existing?.occurred_on??(linked?.completedAt?localDate(new Date(linked.completedAt)):localDate()),location:existing?.location??'',category:existing?.category??linked?.dimension??'Neutral',tags:existing?JSON.parse(existing.tags).join(', '):'',collectionIds:d.collectionLinks.filter(l=>l.memory_id===existing?.id).map(l=>l.collection_id),photos:savedPhotos,captureKey:newId()};
  const [value,setValue]=useState(initial),[ready,setReady]=useState(false),[message,setMessage]=useState(''),[details,setDetails]=useState(Boolean(existing)),[mediaBusy,setMediaBusy]=useState(false),[crop,setCrop]=useState(false);
  const current=useRef(value),queue=useRef(Promise.resolve()),alive=useRef(true),pickerLock=useRef(false),saving=useRef(false),launched=useRef(false);
  useEffect(()=>{alive.current=true;void readDraft(d.db,key).then(row=>{
