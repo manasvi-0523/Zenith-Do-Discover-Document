@@ -5,7 +5,7 @@ import {useRouter,useLocalSearchParams} from 'expo-router';
 import {useData} from '../src/data';
 import {useAuth} from '../src/auth';
 import {useTheme} from '../src/theme';
-import {deleteMemory,setFavourite,clearDraft} from '../src/repository';
+import {deleteMemory,setFavourite} from '../src/repository';
 import {setMemoryCollections} from '../src/archive-repository';
 import {removeOwnedPhotos} from '../src/media';
 import {Screen,Header,Title,Body,Card,Button,Row,Chip,IconButton,Loading,ErrorCard} from '../src/ui';
@@ -13,7 +13,7 @@ export default function MemoryDetail(){const d=useData();return d.ready?<Detail/
 function Detail(){
  const {id}=useLocalSearchParams<{id:string}>(),d=useData(),r=useRouter(),{session}=useAuth(),{colors}=useTheme(),{width,height}=useWindowDimensions(),[full,setFull]=useState(false),[manage,setManage]=useState(false),[photoIndex,setPhotoIndex]=useState(0),m=d.memories.find(x=>x.id===Number(id)),photos=d.photos.filter(a=>a.memory_id===m?.id),membership=d.collectionLinks.filter(l=>l.memory_id===m?.id).map(l=>l.collection_id);
  if(!m)return <Screen><Header title="Memory unavailable"/><Body>This memory was not found. Its original record may have been deleted.</Body></Screen>;
- function remove(){Alert.alert('Delete this memory?','This removes its writing, photos and collection memberships from this device. There is no cloud backup. This cannot be undone.',[{text:'Cancel',style:'cancel'},{text:'Delete',style:'destructive',onPress:()=>{void (async()=>{if(await d.run(async()=>{await deleteMemory(d.db,m!.id);await clearDraft(d.db,'edit-'+m!.id);})){if(session)await removeOwnedPhotos(session.user.id,photos).catch(()=>Alert.alert('Photo cleanup incomplete','The memory was deleted, but some unused files could not be removed from app storage.'));r.replace('/journal');}})();}}]);}
+ function remove(){Alert.alert('Delete this memory?','This removes its writing, photos and collection memberships from this device. There is no cloud backup. This cannot be undone.',[{text:'Cancel',style:'cancel'},{text:'Delete',style:'destructive',onPress:()=>{void (async()=>{if(await d.run(()=>deleteMemory(d.db,m!.id))){if(session)await removeOwnedPhotos(session.user.id,photos).catch(()=>Alert.alert('Photo cleanup incomplete','The memory was deleted, but some unused files could not be removed from app storage.'));r.replace('/journal');}})();}}]);}
  return <Screen><Header title="A little of your life"/>{photos.length>0&&<View style={{gap:8}}><ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={e=>setPhotoIndex(Math.round(e.nativeEvent.contentOffset.x/(width-40)))}>{photos.map((p,index)=><View key={p.id} style={{width:width-40}}><Image source={{uri:p.uri}} accessibilityLabel={'Memory photograph '+(index+1)} resizeMode="cover" style={{width:'100%',height:Math.min(height*.5,420),borderRadius:18,backgroundColor:colors.container}}/></View>)}</ScrollView><Row><Body muted>{photoIndex+1} / {photos.length}</Body><Button secondary label="View photographs full screen" onPress={()=>setFull(true)}/></Row></View>}
  <Body muted>{m.occurred_on} · {m.kind}</Body>{Boolean(m.title)&&<Title>{m.title}</Title>}{Boolean(m.body)&&<Body>{m.body}</Body>}
  <Row>{[m.location,m.category==='Neutral'?'Routine':m.category,...JSON.parse(m.tags) as string[]].filter(Boolean).map((label,index)=><View key={index} style={{paddingVertical:8,paddingHorizontal:12,borderRadius:20,backgroundColor:colors.container}}><Body muted>{label}</Body></View>)}</Row>

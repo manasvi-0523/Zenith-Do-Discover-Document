@@ -24,3 +24,5 @@
 - Preserve legacy capture drafts and reject malformed media drafts with explicit recovery/share/discard options.
 - Keep legacy collection labels consistent when albums are renamed or deleted.
 - Bump the preview version to 0.3.0 (Android code 2). Native acceptance and remaining directive work stay open.
+
+- Delete a memory and its edit draft atomically; retain all database content if draft cleanup fails, and surface filesystem cleanup separately.

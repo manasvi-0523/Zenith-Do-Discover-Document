@@ -61,7 +61,7 @@ export async function putTask(db:SQLiteDatabase,t:Task){
 export const savedItems=(db:SQLiteDatabase)=>db.getAllAsync<{activity_id:string}>('SELECT activity_id FROM saved_items');
 export async function setSaved(db:SQLiteDatabase,id:string,saved:boolean){if(saved)await db.runAsync('INSERT OR IGNORE INTO saved_items VALUES(?,?)',id,new Date().toISOString());else await db.runAsync('DELETE FROM saved_items WHERE activity_id=?',id);}
 export const listMemories=(db:SQLiteDatabase)=>db.getAllAsync<Memory>('SELECT * FROM memories ORDER BY occurred_on DESC,id DESC LIMIT 1000');
-export const deleteMemory=(db:SQLiteDatabase,id:number)=>db.runAsync('DELETE FROM memories WHERE id=?',id);
+export async function deleteMemory(db:SQLiteDatabase,id:number){await db.withExclusiveTransactionAsync(async tx=>{await tx.runAsync('DELETE FROM memories WHERE id=?',id);await tx.runAsync('DELETE FROM capture_drafts WHERE key=?','edit-'+id);});}
 export const setFavourite=(db:SQLiteDatabase,id:number,value:boolean)=>db.runAsync('UPDATE memories SET favourite=? WHERE id=?',value?1:0,id);
 export async function readPreference<T>(db:SQLiteDatabase,key:string,fallback:T):Promise<T>{const row=await db.getFirstAsync<{value:string}>('SELECT value FROM preferences WHERE key=?',key);return row?JSON.parse(row.value) as T:fallback;}
 export async function writePreference(db:SQLiteDatabase,key:string,value:unknown){await db.runAsync('INSERT INTO preferences VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',key,JSON.stringify(value));}

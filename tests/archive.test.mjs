@@ -89,3 +89,10 @@ test('restoring a cancelled commitment rechecks conflicts and completion timesta
  await putSession(db,{...completed,title:'Corrected title',completedAt:999},completed.revision);assert.equal((await listSessions(db)).find(s=>s.id==='b').completedAt,completed.completedAt);native.close();
  async function change(s,status){await putSession(db,{...s,status},s.revision);}
 });
+
+test('memory and edit-draft deletion roll back together if draft cleanup fails',async()=>{
+ const {db,native}=adapter();await migrate(db);const id=await saveMemory(db,{...writing,photos:[photo()]});await db.runAsync('INSERT INTO capture_drafts VALUES(?,?)','edit-'+id,JSON.stringify({body:'Unsaved edit'}));
+ native.exec("CREATE TRIGGER refuse_draft_cleanup BEFORE DELETE ON capture_drafts BEGIN SELECT RAISE(ABORT,'synthetic disk failure'); END;");
+ await assert.rejects(deleteMemory(db,id),/synthetic disk failure/);assert.equal((await listMemories(db)).length,1);assert.equal((await listPhotos(db)).length,1);
+ native.exec('DROP TRIGGER refuse_draft_cleanup');await deleteMemory(db,id);assert.equal((await listMemories(db)).length,0);assert.equal((await listPhotos(db)).length,0);assert.equal(await db.getFirstAsync('SELECT * FROM capture_drafts WHERE key=?','edit-'+id),null);native.close();
+});
