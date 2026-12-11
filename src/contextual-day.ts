@@ -1,7 +1,7 @@
 import type {Session} from './domain.ts';
 export type DayMood='morning'|'opportunity'|'busy'|'upcoming'|'completed'|'evening'|'weekend'|'quiet'|'offline';
 export function contextualDay(input:{now:number;sessions:Session[];hasOpportunity:boolean;availabilityConfirmed:boolean;offline?:boolean}):DayMood{
- const {now,sessions,hasOpportunity,availabilityConfirmed,offline}=input;
+ const {now,sessions,hasOpportunity,offline}=input;
  if(offline)return 'offline';
  const current=new Date(now),hour=current.getHours();
  if(sessions.some(s=>s.kind==='experience'&&s.status==='planned'&&s.start>=now&&s.start-now<=60*60000))return 'upcoming';
@@ -11,7 +11,7 @@ export function contextualDay(input:{now:number;sessions:Session[];hasOpportunit
  if(hour<11)return 'morning';
  if((current.getDay()===0||current.getDay()===6)&&hasOpportunity)return 'weekend';
  if(hasOpportunity)return 'opportunity';
- return availabilityConfirmed?'quiet':'busy';
+ return 'quiet';
 }
 export const dayCopy:Record<DayMood,{quote:string;icon:'sunny-outline'|'partly-sunny-outline'|'moon-outline'|'sparkles-outline'|'cloud-outline'|'checkmark-circle-outline'|'compass-outline'|'cloud-offline-outline';caption:string}> = {
  morning:{quote:'Begin with something that matters.',icon:'sunny-outline',caption:'Morning intention'},
