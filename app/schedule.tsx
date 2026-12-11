@@ -11,8 +11,8 @@ import {useTheme} from '../src/theme';
 import {useClock} from '../src/use-clock';
 import {localDate,shiftDay,dayWindow,timeLabel,validDate,atLocal,type Session} from '../src/domain';
 import {timelineLayout,mondayOf,dayDescription} from '../src/schedule-layout';
-import {visual as v,scheduleAccents,mix} from '../src/theme-tokens';
-function accent(s:Session){return s.kind==='rest'?scheduleAccents.forest:s.dimension==='Personal'?scheduleAccents.lilac:['Physical','Contribution','Professional'].includes(s.dimension)?scheduleAccents.forest:s.dimension==='Adventure'?scheduleAccents.olive:['Intellectual','Social'].includes(s.dimension)?scheduleAccents.teal:scheduleAccents.neutral;}
+import {visual as v,dimensions,mix} from '../src/theme-tokens';
+function accent(s:Session){return (dimensions[s.kind==='rest'?'Physical':s.dimension as keyof typeof dimensions]??dimensions.Neutral)[0];}
 export default function Schedule(){
  const d=useData(),r=useRouter(),{colors,dark,tint}=useTheme(),now=useClock(),params=useLocalSearchParams<{date?:string}>(),[date,setDate]=useState(params.date&&validDate(params.date)?params.date:localDate()),[input,setInput]=useState(date),[options,setOptions]=useState(false);
  const jumpedDate=useRef(''),scroll=useRef<ScrollView>(null),[timelineTop,setTimelineTop]=useState(0),{fontScale}=useWindowDimensions(),insets=useSafeAreaInsets();
@@ -29,7 +29,7 @@ export default function Schedule(){
  <ScrollView ref={scroll} contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingHorizontal:v.schedulePage,paddingBottom:90+insets.bottom}}>
  <View style={{flexDirection:'row',alignItems:'center',gap:2,paddingTop:6,paddingBottom:8}}>
  <TapIcon name="arrow-back" label="Back to Home" onPress={()=>r.back()}/>
- <View style={{flex:1,flexDirection:'row',gap:2}}>{Array.from({length:7},(_,i)=>{const value=shiftDay(monday,i),day=new Date(atLocal(value,'12:00')),selected=date===value;return <Pressable key={value} accessibilityRole="button" accessibilityLabel={day.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})} accessibilityState={{selected}} onPress={()=>choose(value)} style={({pressed})=>({flex:1,minHeight:v.tap,alignItems:'center',justifyContent:'center',paddingVertical:5,borderRadius:10,backgroundColor:selected?mix(colors.rest,colors.surface,.20):pressed?colors.container:undefined})}><Copy kind="caption" muted={!selected} style={{fontSize:10}}>{day.toLocaleDateString(undefined,{weekday:'narrow'})}</Copy><Copy kind="caption" style={{fontSize:12,fontWeight:selected?'700':'500'}}>{day.getDate()}</Copy></Pressable>;})}</View>
+ <View style={{flex:1,flexDirection:'row',gap:2}}>{Array.from({length:7},(_,i)=>{const value=shiftDay(monday,i),day=new Date(atLocal(value,'12:00')),selected=date===value;return <Pressable key={value} accessibilityRole="button" accessibilityLabel={day.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})} accessibilityState={{selected}} onPress={()=>choose(value)} style={({pressed})=>({flex:1,minHeight:v.tap,alignItems:'center',justifyContent:'center',paddingVertical:5,borderRadius:18,backgroundColor:selected?mix(colors.urgency,colors.surface,.28):pressed?colors.container:undefined})}><Copy kind="caption" muted={!selected} style={{fontSize:10}}>{day.toLocaleDateString(undefined,{weekday:'narrow'})}</Copy><Copy kind="caption" style={{fontSize:12,fontWeight:selected?'700':'500'}}>{day.getDate()}</Copy></Pressable>;})}</View>
  <TapIcon name="ellipsis-horizontal" label="Schedule dates and options" onPress={()=>setOptions(x=>!x)}/>
  </View>
  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8,paddingHorizontal:4}}>
@@ -54,7 +54,7 @@ export default function Schedule(){
  {!compact&&s.buffer>0&&<Copy kind="caption" color={colors.text} style={{fontSize:10,marginTop:4}}>↔ Travel / buffer · {s.buffer} min either side</Copy>}
  </Pressable>
  </View>;})}
- {nowVisible&&<View pointerEvents="none" accessibilityLabel={'Current time '+timeLabel(now)} style={{position:'absolute',top:nowY,left:0,right:0,flexDirection:'row',alignItems:'center'}}><View style={{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.outline,borderRadius:7,paddingHorizontal:4,paddingVertical:2}}><Copy kind="caption" style={{fontSize:10}}>{timeLabel(now)}</Copy></View><View style={{width:6,height:6,borderRadius:3,backgroundColor:colors.rail}}/><View style={{height:1,flex:1,backgroundColor:colors.rail,opacity:.5}}/></View>}
+ {nowVisible&&<View pointerEvents="none" accessibilityLabel={'Current time '+timeLabel(now)} style={{position:'absolute',top:nowY,left:0,right:0,flexDirection:'row',alignItems:'center'}}><View style={{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.outline,borderRadius:7,paddingHorizontal:4,paddingVertical:2}}><Copy kind="caption" style={{fontSize:10}}>{timeLabel(now)}</Copy></View><View style={{width:6,height:6,borderRadius:3,backgroundColor:colors.aura}}/><View style={{height:1,flex:1,backgroundColor:colors.aura,opacity:.5}}/></View>}
  </View>
  <Copy kind="caption" muted>Travel / buffer values are user-set, not route estimates. Recurrence, dragging and external calendar sync are unavailable.</Copy>
  </>}
