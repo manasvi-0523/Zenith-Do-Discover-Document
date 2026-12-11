@@ -3,6 +3,7 @@ import {conflicts,occupied,validateSession,type Session,type Task,type Status} f
 import {migrateJourneys,replaceJourneyLinks,linkAspiration} from './journey-repository.ts';
 import {assertTransition} from './lifecycle.ts';
 import {migrateArchive} from './archive-repository.ts';
+import {checkDependency} from './commitment-series.ts';
 import type {Memory} from './archive.ts';
 export type {Memory} from './archive.ts';
 export {saveMemory} from './archive-repository.ts';
@@ -28,12 +29,27 @@ export async function migrate(db:SQLiteDatabase){
   if(!sessionColumns.some(c=>c.name==='completedAt'))await tx.execAsync('ALTER TABLE sessions ADD COLUMN completedAt INTEGER');
   await migrateArchive(tx);
   await migrateJourneys(tx);
+  const version=await tx.getFirstAsync<{user_version:number}>('PRAGMA user_version');
+  if((version?.user_version??0)<5){
+   for(const [name,definition] of Object.entries({allDay:'INTEGER NOT NULL DEFAULT 0',seriesId:'TEXT',dependsOn:'TEXT',subtask:"TEXT NOT NULL DEFAULT ''",subtaskDone:'INTEGER NOT NULL DEFAULT 0'})){
+    if(!sessionColumns.some(column=>column.name===name))await tx.execAsync('ALTER TABLE sessions ADD COLUMN '+name+' '+definition);
+   }
+   await tx.execAsync('PRAGMA user_version=5;');
+  }
  });
 }
 export async function listSessions(db:SQLiteDatabase){return db.getAllAsync<Session>('SELECT * FROM sessions ORDER BY start,id');}
 export async function putSession(db:SQLiteDatabase,s:Session,expectedRevision?:number,journeyIds?:string[],aspirationId?:string){
- validateSession(s);
+ await db.withExclusiveTransactionAsync(async tx=>{await writeSession(tx,s,expectedRevision,journeyIds,aspirationId);});
+}
+export async function putWeeklyCommitments(db:SQLiteDatabase,sessions:Session[],journeyIds:string[]){
+ if(sessions.length<2||sessions.length>12)throw new Error('Choose two to twelve occurrences.');
  await db.withExclusiveTransactionAsync(async tx=>{
+  for(const session of sessions)await writeSession(tx,session,undefined,journeyIds);
+ });
+}
+async function writeSession(tx:Pick<SQLiteDatabase,'getFirstAsync'|'getAllAsync'|'runAsync'|'execAsync'>,s:Session,expectedRevision?:number,journeyIds?:string[],aspirationId?:string){
+  validateSession(s);
   const existing=await tx.getFirstAsync<Session>('SELECT * FROM sessions WHERE approvalKey=?',s.approvalKey);
   const byId=await tx.getFirstAsync<Session>('SELECT * FROM sessions WHERE id=?',s.id);
   if(byId&&byId.approvalKey!==s.approvalKey)throw new Error('Plan identity does not match.');
@@ -42,15 +58,15 @@ export async function putSession(db:SQLiteDatabase,s:Session,expectedRevision?:n
   if(existing)assertTransition(existing.status,s.status);else if(s.status!=='planned')throw new Error('A new commitment must begin as planned.');
   const completedAt=s.status==='completed'?(existing?.status==='completed'?existing.completedAt??null:Date.now()):null;
   const all=await tx.getAllAsync<Session>('SELECT * FROM sessions');
+  checkDependency(s,all,existing);
   if(s.status!=='abandoned'&&s.status!=='paused'){
    const collisions=conflicts(occupied(s),all,s.id);
    if(collisions.length)throw new Error('Conflicts with '+collisions.map(x=>x.title).join(', ')+'. Choose another time.');
   }
-  await tx.runAsync('INSERT INTO sessions(id,title,start,end,kind,status,activityId,taskId,buffer,dimension,revision,approvalKey,completedAt) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,start=excluded.start,end=excluded.end,kind=excluded.kind,status=excluded.status,activityId=excluded.activityId,taskId=excluded.taskId,buffer=excluded.buffer,dimension=excluded.dimension,revision=excluded.revision,completedAt=excluded.completedAt',
-   s.id,s.title.trim(),s.start,s.end,s.kind,s.status,s.activityId,s.taskId,s.buffer,s.dimension,(expectedRevision??0)+1,s.approvalKey,completedAt);
+  await tx.runAsync('INSERT INTO sessions(id,title,start,end,kind,status,activityId,taskId,buffer,dimension,revision,approvalKey,completedAt,allDay,seriesId,dependsOn,subtask,subtaskDone) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,start=excluded.start,end=excluded.end,kind=excluded.kind,status=excluded.status,activityId=excluded.activityId,taskId=excluded.taskId,buffer=excluded.buffer,dimension=excluded.dimension,revision=excluded.revision,completedAt=excluded.completedAt,allDay=excluded.allDay,seriesId=excluded.seriesId,dependsOn=excluded.dependsOn,subtask=excluded.subtask,subtaskDone=excluded.subtaskDone',
+   s.id,s.title.trim(),s.start,s.end,s.kind,s.status,s.activityId,s.taskId,s.buffer,s.dimension,(expectedRevision??0)+1,s.approvalKey,completedAt,s.allDay??0,s.seriesId??null,s.dependsOn??null,s.subtask?.trim()??'',s.subtaskDone?1:0);
   if(journeyIds)await replaceJourneyLinks(tx,'session',s.id,journeyIds);
   if(aspirationId)await linkAspiration(tx,aspirationId,s.id,journeyIds);
- });
 }
 export async function changeStatus(db:SQLiteDatabase,s:Session,status:Status){await putSession(db,{...s,status,completedAt:status==='completed'?(s.completedAt??Date.now()):null},s.revision);}
 export const listTasks=(db:SQLiteDatabase)=>db.getAllAsync<Task>('SELECT * FROM tasks ORDER BY deadline,id');
@@ -68,3 +84,11 @@ export async function writePreference(db:SQLiteDatabase,key:string,value:unknown
 export const saveDraft=(db:SQLiteDatabase,key:string,value:string)=>db.runAsync('INSERT INTO capture_drafts VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',key,value);
 export const readDraft=(db:SQLiteDatabase,key:string)=>db.getFirstAsync<{value:string}>('SELECT value FROM capture_drafts WHERE key=?',key);
 export const clearDraft=(db:SQLiteDatabase,key:string)=>db.runAsync('DELETE FROM capture_drafts WHERE key=?',key);
+
+/** Update a single settings field without overwriting another setting from a stale render. */
+export async function updateSettings(db:SQLiteDatabase,patch:Record<string,unknown>){
+ await db.withExclusiveTransactionAsync(async tx=>{
+  const current=await readPreference<Record<string,unknown>>(tx,'settings',{});
+  await writePreference(tx,'settings',{...current,...patch});
+ });
+}

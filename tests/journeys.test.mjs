@@ -36,7 +36,7 @@ test('stale Journey and aspiration references roll back plan and memory writes',
 test('Journey covers require an actual linked photograph and survive migration restart',async()=>{
  const {db,native}=adapter();await migrate(db);await putJourney(db,journey);
  const id=await saveMemory(db,{body:'',date:'2026-12-10',kind:'memory',journeyIds:[journey.id],photos:[{id:'image',uri:'file:///private/image.jpg',width:1600,height:1000,mime:'image/jpeg',position:0}]});
- await setJourneyCover(db,journey.id,id);await migrate(db);assert.equal((await listJourneys(db))[0].cover_memory_id,id);assert.equal(native.prepare('PRAGMA user_version').get().user_version,4);assert.equal((await listMemories(db))[0].body,'');
+ await setJourneyCover(db,journey.id,id);await migrate(db);assert.equal((await listJourneys(db))[0].cover_memory_id,id);assert.equal(native.prepare('PRAGMA user_version').get().user_version,5);assert.equal((await listMemories(db))[0].body,'');
  await assert.rejects(setJourneyCover(db,journey.id,999),/photograph from a chapter/);assert.deepEqual(native.prepare('PRAGMA foreign_key_check').all(),[]);native.close();
 });
 test('Journey and session draft identities stay separate while edits preserve the memory identity',()=>{

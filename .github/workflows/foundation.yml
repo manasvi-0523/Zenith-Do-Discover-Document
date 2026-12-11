@@ -3,7 +3,7 @@ on:
   push:
     branches: [feat/zenith-foundation, feat/zenith-product-refinement]
   pull_request:
-    branches: [main, feat/zenith-foundation]
+    branches: [main, feat/zenith-foundation, feat/zenith-product-refinement]
   workflow_dispatch:
 permissions:
   contents: read

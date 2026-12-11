@@ -9,11 +9,11 @@ export function isAppearance(value:unknown):value is Appearance{return value==='
 
 /** Shared geometry comes directly from the Home Design Studio; themes never alter it. */
 export const visual = {
- page:20, schedulePage:12, tap:48, headerGap:8, greeting:29, greetingLine:33,
- quote:15, date:13, eyebrow:10, caption:11, body:12, title:16, heroTitle:22,
- cardPadding:15, heroPadding:14, heroPhoto:113, section:24, nav:67, navLabel:9,
+ page:18, schedulePage:14, tap:48, headerGap:4, greeting:33, greetingLine:38,
+ quote:15, date:13, eyebrow:10, caption:11, body:12, title:16, heroTitle:24,
+ cardPadding:15, heroPadding:12, heroPhoto:155, section:19, nav:58, navLabel:10,
  icon:21, fab:50, fabOffset:15, railWidth:46, blockRadius:12, blockInset:5,
- pixelsPerMinute:1.25, stripeStep:8, stripeWidth:2,
+ pixelsPerMinute:0.88, stripeStep:8, stripeWidth:2,
 } as const;
 export const scheduleAccents={forest:'#52745D',olive:'#88934D',teal:'#4E8782',neutral:'#777B79',lilac:'#8A7CA8'} as const;
 export function mix(accent:string,base:string,amount:number){
@@ -56,4 +56,4 @@ export function studioPalette(t:StudioTheme,base:Palette):Palette{
  return {...base,background:t.bg,surface:t.surface,container:t.container,text:t.ink,muted:t.muted,outline:t.outline,aura:t.aura,auraText:readableAccent(t.aura,t.bg,t.ink),auraContainer:mix(t.aura,t.surface,.14),urgency:t.amber,urgencyContainer:mix(t.amber,t.surface,.23),rest:t.sage,rail:t.rail,button:t.ink,buttonText:t.bg};
 }
 
-export const archiveGeometry={page:20,gap:12,tileRadius:18,photoRatio:0.85,wideRatio:1.5,textSize:18,captionSize:12,monthGap:24} as const;
+export const archiveGeometry={page:20,gap:12,tileRadius:18,photoRatio:1.04,wideRatio:1.5,textSize:18,captionSize:12,monthGap:24} as const;

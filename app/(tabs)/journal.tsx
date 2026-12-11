@@ -3,6 +3,7 @@ import {View,Pressable,Text} from 'react-native';
 import {useRouter} from 'expo-router';
 import {ListScreen,Screen,Title,Body,Row,Chip,IconButton,Field,Button,Card,Loading,ErrorCard} from '../../src/ui';
 import {useData} from '../../src/data';
+import {Copy} from '../../src/visual-ui';
 import {useTheme} from '../../src/theme';
 import {writePreference} from '../../src/repository';
 import {filterArchive,galleryRows,type GalleryRow,type Collection} from '../../src/archive';
@@ -15,7 +16,7 @@ export default function Journal(){
  const list=d.preferences.archiveView==='list';
  const memories=useMemo(()=>filterArchive(d.memories,{query,date,favourites:tab==='Favourites'},d.collectionLinks,d.collections,d.sessions,{journeys:d.journeys,links:d.journeyMemories}),[d.journeys,d.journeyMemories,d.memories,d.collectionLinks,d.collections,d.sessions,query,date,tab]);
  const rows:Entry[]=tab==='Collections'?d.collections.filter(c=>!query||c.name.toLowerCase().includes(query.toLowerCase())).map(collection=>({type:'collection',collection})):galleryRows(memories,d.photos,list).map(row=>({type:'memories',row}));
- const header=<><Row><View style={{flex:1}}><Body muted>YOUR LIFE, KEPT CLOSE</Body><Title>Journal.</Title></View><IconButton name="search-outline" label="Search your memories" onPress={()=>setSearch(!search)}/><IconButton name="calendar-outline" label="Browse memories by date" onPress={()=>setCalendar(!calendar)}/></Row><Body>Small moments. A life that is yours.</Body>
+ const header=<><Row><View style={{flex:1}}><Copy kind="display">Journal</Copy></View><IconButton name="search-outline" label="Search your memories" onPress={()=>setSearch(!search)}/><IconButton name="calendar-outline" label="Browse memories by date" onPress={()=>setCalendar(!calendar)}/></Row><Body>Your memories, reflections and meaningful moments.</Body>
  <Row>{['Memories','Collections','Favourites'].map(t=><Chip key={t} label={t} selected={tab===t} onPress={()=>setTab(t)}/>)}</Row>
  {search&&<Field accessibilityLabel="Search archive" placeholder="Words, places, tags, experiences…" value={query} onChangeText={setQuery}/>}
  {calendar&&<ArchiveCalendar month={month} setMonth={setMonth} date={date} setDate={day=>{setDate(day);setTab('Memories');}} recorded={new Set(d.memories.map(m=>m.occurred_on))}/>}

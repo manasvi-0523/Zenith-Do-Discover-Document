@@ -17,7 +17,17 @@
           "cameraPermission": "Take a photograph for a private Zenith memory.",
           "microphonePermission": false
         }
-      ]
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Record a voice note for your private Zenith memory.",
+          "recordAudioAndroid": true,
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": false

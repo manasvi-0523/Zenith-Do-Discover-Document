@@ -22,5 +22,5 @@ export const dayCopy:Record<DayMood,{quote:string;icon:'sunny-outline'|'partly-s
  evening:{quote:'What is worth carrying into tomorrow?',icon:'moon-outline',caption:'Evening reflection'},
  weekend:{quote:'Follow a little curiosity today.',icon:'compass-outline',caption:'Weekend exploration'},
  quiet:{quote:'Not every space needs to be filled.',icon:'cloud-outline',caption:'Room for choice'},
- offline:{quote:'Your day is still yours.',icon:'cloud-offline-outline',caption:'Photo unavailable'}
+ offline:{quote:'Your day is still yours.',icon:'cloud-offline-outline',caption:'Offline'}
 };
