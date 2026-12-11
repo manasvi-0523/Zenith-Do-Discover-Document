@@ -23,3 +23,9 @@ No hosted migration has been applied. The live public-schema inspection returned
 Future sync must first inspect actual production schemas, add owner RLS USING/WITH CHECK and grants, and run anonymous / two-user integration checks. Those remote checks are not covered by local SQLite tests.
 
 Completion timestamps: session completedAt is recorded on explicit confirmation and used for period counts. Existing records missing it are not given invented timestamps. The column is added idempotently to already-created preview databases.
+
+## Schema version 5
+
+The account-local migration adds `allDay`, `seriesId`, `dependsOn`, `subtask` and `subtaskDone` to `sessions`. Existing rows retain their IDs and get neutral defaults. All-day commitments block their full local day. Weekly recurrence expands 2–12 reviewed local-time occurrences and writes them in one transaction. Entries can be changed separately with normal optimistic revision and conflict checks. Prerequisites refer to another recorded commitment. Subtask state belongs to the individual occurrence.
+
+The existing `memory_photos` table and IDs also store videos and voice notes, distinguished by MIME. Older image records and the export compatibility key remain readable. Native media files are copied into account-local storage and are not sent to the AURA gateway. Sharing writing uses the device share sheet on an explicit action. Date-range metrics use explicitly captured completion timestamps and reflection kinds, with no synthetic production rows.

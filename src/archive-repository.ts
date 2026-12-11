@@ -1,7 +1,7 @@
 import type {SQLiteDatabase} from 'expo-sqlite';
 import {replaceJourneyLinks} from './journey-repository.ts';
 import {validDate} from './domain.ts';
-import {categories,type Memory,type PhotoAsset,type Collection,type CollectionLink} from './archive.ts';
+import {categories,isAttachmentMime,type Memory,type PhotoAsset,type Collection,type CollectionLink} from './archive.ts';
 type SQL=Pick<SQLiteDatabase,'execAsync'|'getAllAsync'|'getFirstAsync'|'runAsync'>;
 export async function migrateArchive(tx:SQL){
  const version=await tx.getFirstAsync<{user_version:number}>('PRAGMA user_version');
@@ -85,8 +85,8 @@ export async function saveMemory(db:SQLiteDatabase,m:MemoryInput):Promise<number
  if(m.category!==undefined&&!categories.includes(m.category as typeof categories[number]))throw new Error('Choose a valid category.');
  if(m.tags&&(m.tags.length>12||m.tags.some(t=>typeof t!=='string'||!t.trim()||t.length>40)))throw new Error('Use up to 12 tags, each 1–40 characters.');
  if(m.captureKey!==undefined&&!validId(m.captureKey))throw new Error('This capture identity is invalid. Reopen the composer.');
- if(m.photos){if(m.photos.length>8||new Set(m.photos.map(p=>p.id)).size!==m.photos.length)throw new Error('Attach up to eight different photos.');
-  for(const p of m.photos)if(!validId(p.id)||!p.uri.startsWith('file://')||p.uri.length>2048||!Number.isFinite(p.width)||!Number.isFinite(p.height)||p.width<=0||p.height<=0||p.width>100000||p.height>100000||!/^image\/[a-zA-Z0-9.+-]+$/.test(p.mime))throw new Error('A photo is invalid. Remove it and choose it again.');
+ if(m.photos){if(m.photos.length>8||new Set(m.photos.map(p=>p.id)).size!==m.photos.length)throw new Error('Attach up to eight different media files.');
+  for(const p of m.photos)if(!validId(p.id)||!p.uri.startsWith('file://')||p.uri.length>2048||!Number.isFinite(p.width)||!Number.isFinite(p.height)||p.width<=0||p.height<=0||p.width>100000||p.height>100000||!isAttachmentMime(p.mime))throw new Error('A photo is invalid. Remove it and choose it again.');
  }
  let result=0;
  await db.withExclusiveTransactionAsync(async tx=>{
@@ -94,7 +94,7 @@ export async function saveMemory(db:SQLiteDatabase,m:MemoryInput):Promise<number
   const existing=m.id?await tx.getFirstAsync<Memory>('SELECT * FROM memories WHERE id=?',m.id):null;
   if(m.id&&!existing)throw new Error('This memory is no longer available.');
   const hasPhoto=m.photos?m.photos.length>0:Boolean(existing&&await tx.getFirstAsync('SELECT id FROM memory_photos WHERE memory_id=?',existing.id));
-  if(!m.body.trim()&&!hasPhoto)throw new Error('Write something or attach a photo. Titles are optional.');
+  if(!m.body.trim()&&!hasPhoto)throw new Error('Write something or attach media. Titles are optional.');
   const sessionId=m.sessionId===undefined?existing?.session_id??null:m.sessionId;
   const session=sessionId?await tx.getFirstAsync<{dimension:string}>('SELECT dimension FROM sessions WHERE id=?',sessionId):null;
   if(sessionId&&!session)throw new Error('The linked experience is no longer available.');

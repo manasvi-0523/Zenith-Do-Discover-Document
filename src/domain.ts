@@ -3,7 +3,7 @@ export type Kind = typeof kinds[number];
 export const statuses = ['planned','started','paused','completed','abandoned'] as const;
 export type Status = typeof statuses[number];
 export type Interval = { start: number; end: number };
-export type Session = Interval & { id: string; title: string; kind: Kind; status: Status; activityId: string | null; taskId: string | null; buffer: number; dimension: string; revision: number; approvalKey: string; completedAt?: number | null };
+export type Session = Interval & { id: string; title: string; kind: Kind; status: Status; activityId: string | null; taskId: string | null; buffer: number; dimension: string; revision: number; approvalKey: string; completedAt?: number | null; allDay?: number; seriesId?: string | null; dependsOn?: string | null; subtask?: string; subtaskDone?: number };
 export type Task = { id: string; title: string; deadline: number | null; importance: number; completed: number };
 export function localDate(date = new Date()) { return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-'); }
 export function validDate(value: string) {
@@ -45,6 +45,7 @@ export function freeGaps(window: Interval, sessions: Session[], now = window.sta
 }
 export function validateSession(s: Session) {
  validateInterval(s);
+ if((s.subtask?.length??0)>120||s.allDay&&!(['event','rest'].includes(s.kind)&&s.buffer===0))throw new Error('Check the all-day commitment or subtask.');
  if(!s.title.trim()||s.title.length>160||!kinds.includes(s.kind)||!statuses.includes(s.status)||!Number.isInteger(s.buffer)||s.buffer<0||s.buffer>120||!s.approvalKey)throw new Error('Check the title, type and buffer.');
 }
 export function priority(tasks:Task[], now=Date.now()) {

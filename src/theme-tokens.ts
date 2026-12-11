@@ -1,5 +1,5 @@
-export const paper = {background:'#F7F3EC',surface:'#FFFFFF',container:'#FDF9F2',text:'#191C22',muted:'#6B6F78',outline:'#E3DED4',aura:'#6D5EF0',auraText:readableAccent('#6D5EF0','#F7F3EC','#191C22'),auraContainer:'#EAE6FC',urgency:'#F2A15A',urgencyContainer:'#FDEBD4',rest:'#7FA98B',rail:'#658D75',error:'#B42318',button:'#191C22',buttonText:'#FFFFFF'};
-export const night = {background:'#151515',surface:'#222222',container:'#292826',text:'#F0EDE7',muted:'#ADA9A3',outline:'#3A3835',aura:'#8D80F8',auraText:readableAccent('#8D80F8','#151515','#F0EDE7'),auraContainer:'#302C43',urgency:'#F2A15A',urgencyContainer:'#382D25',rest:'#7FA98B',rail:'#6FB98E',error:'#FF9B91',button:'#F0EDE7',buttonText:'#191C22'};
+export const paper = {background:'#F7F3EC',surface:'#FFFFFF',container:'#FDF9F2',text:'#191C22',muted:'#6B6F78',outline:'#E3DED4',aura:'#6D5EF0',auraText:readableAccent('#6D5EF0','#F7F3EC','#191C22'),auraContainer:'#EAE6FC',auraOnContainer:readableAccent('#6D5EF0','#EAE6FC','#191C22'),urgency:'#F2A15A',urgencyContainer:'#FDEBD4',rest:'#7FA98B',rail:'#658D75',error:'#B42318',button:'#191C22',buttonText:'#FFFFFF'};
+export const night = {background:'#151515',surface:'#222222',container:'#292826',text:'#F0EDE7',muted:'#ADA9A3',outline:'#3A3835',aura:'#8D80F8',auraText:readableAccent('#8D80F8','#151515','#F0EDE7'),auraContainer:'#302C43',auraOnContainer:readableAccent('#8D80F8','#302C43','#F0EDE7'),urgency:'#F2A15A',urgencyContainer:'#382D25',rest:'#7FA98B',rail:'#6FB98E',error:'#FF9B91',button:'#F0EDE7',buttonText:'#191C22'};
 export const dimensions = {Creative:['#C97B5A','#F8E7DD'],Physical:['#7FA98B','#E6F0E8'],Adventure:['#F2A15A','#FDEBD4'],Intellectual:['#5B8DEF','#E4EDFB'],Social:['#E9707C','#FBE6E8'],Professional:['#5A5FCF','#E7E7F8'],Contribution:['#5E9E6F','#E4F1E7'],Personal:['#6D5EF0','#EAE6FC'],Neutral:['#6B6F78','#EFF1F4']} as const;
 export const spacing={page:20,section:28,card:16,radius:22,tap:48};
 export type Palette=typeof paper;
@@ -9,11 +9,11 @@ export function isAppearance(value:unknown):value is Appearance{return value==='
 
 /** Shared geometry comes directly from the Home Design Studio; themes never alter it. */
 export const visual = {
- page:20, schedulePage:12, tap:48, headerGap:8, greeting:29, greetingLine:33,
- quote:15, date:13, eyebrow:10, caption:11, body:12, title:16, heroTitle:22,
- cardPadding:15, heroPadding:14, heroPhoto:113, section:24, nav:67, navLabel:9,
+ page:18, schedulePage:14, tap:48, headerGap:4, greeting:33, greetingLine:38,
+ quote:15, date:13, eyebrow:10, caption:11, body:12, title:16, heroTitle:24,
+ cardPadding:15, heroPadding:12, heroPhoto:155, section:19, nav:58, navLabel:10,
  icon:21, fab:50, fabOffset:15, railWidth:46, blockRadius:12, blockInset:5,
- pixelsPerMinute:1.25, stripeStep:8, stripeWidth:2,
+ pixelsPerMinute:0.88, stripeStep:8, stripeWidth:2,
 } as const;
 export const scheduleAccents={forest:'#52745D',olive:'#88934D',teal:'#4E8782',neutral:'#777B79',lilac:'#8A7CA8'} as const;
 export function mix(accent:string,base:string,amount:number){
@@ -21,7 +21,7 @@ export function mix(accent:string,base:string,amount:number){
 }
 /** Keep accent hue; strengthen small text only when the reference accent lacks contrast. */
 export function readableAccent(accent:string,background:string,ink:string){
- for(let step=0;step<=50;step++){const candidate=mix(accent,ink,step/50);if(contrast(candidate,background)>=4.5)return candidate;}
+ for(let step=0;step<=50;step++){const candidate=mix(ink,accent,step/50);if(contrast(candidate,background)>=4.5)return candidate;}
  return ink;
 }
 export type StudioTheme={bg:string;surface:string;container:string;ink:string;muted:string;outline:string;aura:string;amber:string;sage:string;rail:string;radius:number;tint:number};
@@ -53,7 +53,7 @@ export function validateStudioTokens(value:unknown):StudioTokens{
  return result;
 }
 export function studioPalette(t:StudioTheme,base:Palette):Palette{
- return {...base,background:t.bg,surface:t.surface,container:t.container,text:t.ink,muted:t.muted,outline:t.outline,aura:t.aura,auraText:readableAccent(t.aura,t.bg,t.ink),auraContainer:mix(t.aura,t.surface,.14),urgency:t.amber,urgencyContainer:mix(t.amber,t.surface,.23),rest:t.sage,rail:t.rail,button:t.ink,buttonText:t.bg};
+ return {...base,background:t.bg,surface:t.surface,container:t.container,text:t.ink,muted:t.muted,outline:t.outline,aura:t.aura,auraText:readableAccent(t.aura,t.bg,t.ink),auraContainer:mix(t.aura,t.surface,.14),auraOnContainer:readableAccent(t.aura,mix(t.aura,t.surface,.14),t.ink),urgency:t.amber,urgencyContainer:mix(t.amber,t.surface,.23),rest:t.sage,rail:t.rail,button:t.ink,buttonText:t.bg};
 }
 
-export const archiveGeometry={page:20,gap:12,tileRadius:18,photoRatio:0.85,wideRatio:1.5,textSize:18,captionSize:12,monthGap:24} as const;
+export const archiveGeometry={page:20,gap:12,tileRadius:18,photoRatio:1.04,wideRatio:1.5,textSize:18,captionSize:12,monthGap:24} as const;

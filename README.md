@@ -52,3 +52,7 @@ A signed Android preview APK is available from build 5b815202-7c6e-425c-9b0b-69d
 Six dependency audit findings remain a release gate; see [security review](docs/SECURITY.md).\n\nSee [execution evidence](docs/EXECUTION.md), [local migrations](docs/DATA.md), [gateway contract](docs/AURA.md) and [verification status](docs/VERIFICATION.md).
 
 [Android preview build and installation page](https://expo.dev/accounts/manasvi0523/projects/zenith/builds/5b815202-7c6e-425c-9b0b-69d133e8ed35). Artifact generation is verified; device startup/auth/AURA tests are still pending. See [native build repair and evidence](docs/ANDROID_BUILD_FIX.md).
+
+### Product reconstruction
+
+The reference-driven screens, account-local schema update, QA evidence and unresolved release checks are documented in [Product reconstruction verification](docs/testing/PRODUCT_RECONSTRUCTION.md). The bundled illustrations have separate [provenance notes](assets/editorial/PROVENANCE.md).

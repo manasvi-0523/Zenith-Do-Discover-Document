@@ -1,8 +1,11 @@
 export type Memory={id:number;body:string;title:string;occurred_on:string;created_at:string;kind:string;favourite:number;session_id:string|null;legacy_session_id:string|null;collection:string;category:string;location:string;tags:string};
 export type PhotoAsset={id:string;memory_id?:number;uri:string;width:number;height:number;position:number;mime:string};
+// Legacy photo IDs, table, storage paths and export keys also hold account-owned media.
+export const isAttachmentMime=(value:unknown):value is string=>typeof value==='string'&&/^(image|video|audio)\/[a-zA-Z0-9.+-]+$/.test(value);
+export const attachmentKind=(mime:string)=>mime.startsWith('audio/')?'Voice note':mime.startsWith('video/')?'Video':'Photo';
 export type Collection={id:string;name:string;created_at:string;cover_memory_id:number|null};
 export type CollectionLink={collection_id:string;memory_id:number};
-export const memoryKinds=['memory','writing','experience','achievement','idea','quote','letter','dream','funny incident','nostalgia','journey update','life event','goal reflection'] as const;
+export const memoryKinds=['memory','writing','experience','achievement','idea','quote','letter','dream','funny incident','nostalgia','journey update','life event','goal reflection','reflection'] as const;
 export const categories=['Creative','Physical','Adventure','Intellectual','Social','Professional','Contribution','Personal','Neutral'] as const;
 export type ArchiveFilter={query?:string;date?:string;favourites?:boolean;collectionId?:string};
 export function memoryHeading(m:Pick<Memory,'title'|'body'|'kind'>){return m.title||m.body.split('\n').find(x=>x.trim())?.slice(0,100)||'A moment worth keeping';}
