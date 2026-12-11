@@ -39,7 +39,7 @@ export default function Activity(){
   {facts.map(f=><View key={f.title} style={{flexDirection:'row',gap:12,alignItems:'flex-start'}}><Ionicons name={f.icon} color={colors.text} size={20}/><View style={{flex:1}}><Copy style={{fontWeight:'700'}}>{f.title}</Copy><Body muted>{f.text}</Body></View></View>)}
   {data.error&&<ErrorCard message={data.error}/>}
   {!data.ready?<Loading/>:<>
-   <Surface style={{backgroundColor:colors.auraContainer,gap:4}}><Copy kind="title" color={colors.auraText}>AURA says</Copy><Copy>{explanation}</Copy></Surface>
+   <Surface style={{backgroundColor:colors.auraContainer,gap:4}}><Copy kind="title" color={colors.auraOnContainer}>AURA says</Copy><Copy>{explanation}</Copy></Surface>
    <Action secondary label="Do now · review time" onPress={()=>plan(now)}/>
    <Action secondary label="See alternatives" onPress={()=>router.push({pathname:'/discover',params:{category:a.dimension}})}/>
   </>}

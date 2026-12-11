@@ -27,7 +27,8 @@
           "enableBackgroundPlayback": false
         }
       ],
-      "expo-video"
+      "expo-video",
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": false

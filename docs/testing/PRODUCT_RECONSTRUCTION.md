@@ -25,7 +25,7 @@ Each implemented screen was rendered in Chromium at 390 × 844 logical pixels in
 ## Functional checks
 
 - `npm ci`, `npm run typecheck`, `npm test`, `npx expo install --check`, `npm run native:check`, and `npm run export:android` are the supported release checks.
-- Added regression coverage for cross-day buffer protection, atomic weekly approvals across a clock change, dependencies, independent subtasks, media persistence, preference updates, and participation-only metrics. A second run in `America/New_York` exercises civil-time recurrence. Existing tests cover account storage separation, permissions at the gateway adapter, archive recovery, task independence and theme token contrast.
+- Added regression coverage for cross-day buffer protection, atomic weekly approvals across a clock change, dependencies, independent subtasks, media persistence, preference updates, and participation-only metrics. A second run in `America/New_York` exercises civil-time recurrence. Expo Doctor caught one missing direct peer for audio, corrected with the SDK-matched `expo-asset`. AURA labels retain a violet hue with contrast checked on both paper and tinted surfaces. Existing tests cover account storage separation, permissions at the gateway adapter, archive recovery, task independence and theme token contrast.
 - Android export checks JavaScript and assets. The installed APK, offline startup after a real sign-in, push permissions, native photo selection/recording/playback, and live account isolation remain unverified.
 
 ## Security and performance

@@ -69,7 +69,7 @@ export default function Home(){
    </Pressable>:null}
    {offline&&<Copy kind="caption" muted style={{marginTop:11}}>Offline · showing the records and activities on this device.</Copy>}
    {showSuggestion&&suggestion&&gap?<Surface style={{marginTop:13,padding:0,overflow:'hidden',borderRadius:16,backgroundColor:colors.container}}>
-    <Pressable accessibilityRole="button" accessibilityLabel="Open AURA assistant" onPress={()=>router.push('/aura')} style={{minHeight:44,backgroundColor:colors.auraContainer,paddingHorizontal:12,flexDirection:'row',alignItems:'center',gap:6}}><Ionicons name="sparkles-outline" color={colors.auraText} size={16}/><Copy kind="caption" color={colors.auraText} style={{fontWeight:'700'}}>AURA SideQuest</Copy></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel="Open AURA assistant" onPress={()=>router.push('/aura')} style={{minHeight:44,backgroundColor:colors.auraContainer,paddingHorizontal:12,flexDirection:'row',alignItems:'center',gap:6}}><Ionicons name="sparkles-outline" color={colors.auraOnContainer} size={16}/><Copy kind="caption" color={colors.auraOnContainer} style={{fontWeight:'700'}}>AURA SideQuest</Copy></Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel={'Explore '+suggestion.title} onPress={()=>router.push({pathname:'/activity',params:{id:suggestion.id}})} style={{margin:6,borderRadius:11,overflow:'hidden'}}>
      <EditorialImage id={suggestion.id} style={{width:'100%',height:v.heroPhoto}}/>
      <View style={{position:'absolute',top:8,right:8,borderRadius:16,paddingVertical:5,paddingHorizontal:9,backgroundColor:colors.surface}}><Copy kind="caption" style={{fontWeight:'700'}}>Free for {Math.floor((gap.end-gap.start)/60000)} min</Copy></View>
