@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Zenith",
+    "slug": "zenith",
+    "owner": "manasvi0523",
+    "version": "0.2.0",
+    "scheme": "zenith",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "eas": {
+        "projectId": "b6e44fef-4d85-448c-8862-57c54ca4f002"
+      }
+    },
+    "android": {
+      "package": "com.manasvi0523.zenith",
+      "allowBackup": false
+    }
+  }
+}
