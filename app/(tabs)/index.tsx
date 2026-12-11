@@ -18,7 +18,7 @@ export default function Home(){
  const router=useRouter(),d=useData(),now=useClock(),{colors}=useTheme(),[alternative,setAlternative]=useState(0),[failedPhoto,setFailedPhoto]=useState('');
  const {sessions,tasks,preferences:p}=d,date=localDate(new Date(now));
  let gaps:ReturnType<typeof freeGaps>=[];try{gaps=freeGaps(dayWindow(date,p.from,p.to),sessions,now);}catch{}
- const opportunity=p.availabilityConfirmed?homeOpportunity(gaps,p.interests,p.buffer):undefined,gap=opportunity?.gap;
+ const opportunity=d.ready&&!d.error&&p.availabilityConfirmed?homeOpportunity(gaps,p.interests,p.buffer):undefined,gap=opportunity?.gap;
  const options=opportunity?.options??[],suggestion=p.dismissed===date?undefined:options[alternative%Math.max(1,options.length)];
  const mood=contextualDay({now,sessions,hasOpportunity:Boolean(suggestion),availabilityConfirmed:p.availabilityConfirmed}),day=dayCopy[mood];
  const important=priority(tasks,now),hour=new Date(now).getHours(),end=atLocal(shiftDay(date,1),'00:00');
