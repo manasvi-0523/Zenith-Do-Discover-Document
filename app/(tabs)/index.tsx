@@ -20,7 +20,7 @@ export default function Home(){
  let gaps:ReturnType<typeof freeGaps>=[];try{gaps=freeGaps(dayWindow(date,p.from,p.to),sessions,now);}catch{}
  const opportunity=p.availabilityConfirmed?homeOpportunity(gaps,p.interests,p.buffer):undefined,gap=opportunity?.gap;
  const options=opportunity?.options??[],suggestion=p.dismissed===date?undefined:options[alternative%Math.max(1,options.length)];
- const mood=contextualDay({now,sessions,hasOpportunity:Boolean(suggestion),availabilityConfirmed:p.availabilityConfirmed,offline:false}),day=dayCopy[mood];
+ const mood=contextualDay({now,sessions,hasOpportunity:Boolean(suggestion),availabilityConfirmed:p.availabilityConfirmed}),day=dayCopy[mood];
  const important=priority(tasks,now),hour=new Date(now).getHours(),end=atLocal(shiftDay(date,1),'00:00');
  const today=sessions.filter(s=>s.end>atLocal(date,'00:00')&&s.start<end&&s.status!=='abandoned'&&s.status!=='paused').sort((a,b)=>a.start-b.start);
  const preview=today.filter(s=>s.end>now).slice(0,3),last=today.filter(s=>s.status==='completed'&&s.end<=now).at(-1);
@@ -28,6 +28,7 @@ export default function Home(){
  const weekStart=atLocal(mondayOf(date),'00:00'),weekEnd=atLocal(shiftDay(mondayOf(date),7),'00:00');
  const experiences=sessions.filter(s=>s.kind==='experience'&&s.status!=='abandoned'&&s.start>=weekStart&&s.start<weekEnd);
  const completed=experiences.filter(s=>s.status==='completed').length,ratio=experiences.length?completed/experiences.length:0;
+ const recentExperience=today.filter(s=>s.kind==='experience'&&s.status==='completed'&&(s.completedAt??s.end)<=now&&now-(s.completedAt??s.end)<=90*60000).sort((a,b)=>(b.completedAt??b.end)-(a.completedAt??a.end))[0];
  const deadline=important?.deadline===null||important?.deadline===undefined?null:important.deadline;
  const due=deadline===null?'No deadline':deadline<now?'Deadline passed':deadline-now<3600000?'Due within an hour':deadline-now<86400000?'Due in '+Math.ceil((deadline-now)/3600000)+' hours':new Date(deadline).toLocaleDateString(undefined,{month:'short',day:'numeric'});
  const dueThisWeek=tasks.filter(t=>!t.completed&&t.deadline!==null&&t.deadline>=weekStart&&t.deadline<weekEnd).length;
@@ -59,7 +60,7 @@ export default function Home(){
  </View>
  </Surface>
  <Pressable accessibilityRole="button" accessibilityLabel="Open AURA assistant" onPress={()=>router.push('/aura')} hitSlop={16} style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:20,marginBottom:8}}><Ionicons name="sparkles-outline" color={colors.auraText} size={16}/><Copy kind="eyebrow" color={colors.auraText} style={{fontSize:11,lineHeight:15,letterSpacing:.8}}>AURA SIDEQUEST</Copy></Pressable>
- {mood==='completed'&&last?<Surface style={{marginBottom:10,backgroundColor:colors.container}}><Copy kind="title">A moment worth keeping</Copy><Copy muted>{last.title}</Copy><TextAction label="Open completed experience ›" onPress={()=>router.push({pathname:'/session',params:{id:last.id}})}/></Surface>:null}
+ {mood==='completed'&&recentExperience?<Surface style={{marginBottom:10,backgroundColor:colors.container}}><Copy kind="title">A moment worth keeping</Copy><Copy muted>{recentExperience.title}</Copy><TextAction label="Open completed experience ›" onPress={()=>router.push({pathname:'/session',params:{id:recentExperience.id}})}/></Surface>:null}
  {suggestion&&gap?<Surface style={{padding:0,overflow:'hidden'}}>
  <View style={{padding:v.heroPadding,paddingBottom:9}}><Copy muted>{Math.floor((gap.end-gap.start)/60000)} minutes open · {timeLabel(gap.start)}–{timeLabel(gap.end)}</Copy></View>
  {failedPhoto===suggestion.photo?<View style={{height:v.heroPhoto,backgroundColor:colors.container,justifyContent:'center',alignItems:'center'}}><Copy muted>Photo unavailable</Copy><TextAction label="Retry photo" onPress={()=>setFailedPhoto('')}/></View>:<View><Image source={{uri:suggestion.photo}} resizeMode="cover" accessibilityLabel={'Illustrative photograph for '+suggestion.title} onError={()=>setFailedPhoto(suggestion.photo)} style={{height:v.heroPhoto,width:'100%'}}/><View style={{position:'absolute',right:8,bottom:7,backgroundColor:colors.surface,paddingHorizontal:6,paddingVertical:3,borderRadius:4}}><Copy kind="caption" style={{fontSize:9}}>Illustrative photograph</Copy></View></View>}
