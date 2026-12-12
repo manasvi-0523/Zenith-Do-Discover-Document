@@ -1,3 +1,4 @@
+import {reminderDefaults,type ReminderPreferences} from './deadline-rules';
 import React,{createContext,useContext,useCallback,useEffect,useRef,useState} from 'react';
 import {AppState} from 'react-native';
 import {useSQLiteContext,type SQLiteDatabase} from 'expo-sqlite';
@@ -7,8 +8,8 @@ import type {Journey,JourneyMemory,JourneySession,Milestone,Aspiration} from './
 import type {Session,Task} from './domain';
 import {listCollections,listCollectionLinks,listPhotos} from './archive-repository';
 import type {Collection,CollectionLink,PhotoAsset} from './archive';
-export type Preferences={interests:string[];from:string;to:string;buffer:number;availabilityConfirmed:boolean;dismissed:string;weeklyIntention:string;onboarded:boolean;name:string;bio:string;auraConsent:boolean;auraSchedule:boolean;archiveView:'gallery'|'list';energy:'low'|'steady'|'open'};
-export const defaults:Preferences={interests:[],from:'07:00',to:'23:00',buffer:5,availabilityConfirmed:false,dismissed:'',weeklyIntention:'',onboarded:false,name:'',bio:'',auraConsent:false,auraSchedule:false,archiveView:'gallery',energy:'steady'};
+export type Preferences={interests:string[];from:string;to:string;buffer:number;availabilityConfirmed:boolean;dismissed:string;weeklyIntention:string;onboarded:boolean;name:string;bio:string;auraConsent:boolean;auraSchedule:boolean;archiveView:'gallery'|'list';energy:'low'|'steady'|'open';deadlineReminders:ReminderPreferences};
+export const defaults:Preferences={interests:[],from:'07:00',to:'23:00',buffer:5,availabilityConfirmed:false,dismissed:'',weeklyIntention:'',onboarded:false,name:'',bio:'',auraConsent:false,auraSchedule:false,archiveView:'gallery',energy:'steady',deadlineReminders:reminderDefaults};
 type State={sessions:Session[];tasks:Task[];memories:Memory[];collections:Collection[];collectionLinks:CollectionLink[];photos:PhotoAsset[];journeys:Journey[];journeyMemories:JourneyMemory[];journeySessions:JourneySession[];milestones:Milestone[];aspirations:Aspiration[];saved:string[];preferences:Preferences};
 const initial:State={sessions:[],tasks:[],memories:[],collections:[],collectionLinks:[],photos:[],journeys:[],journeyMemories:[],journeySessions:[],milestones:[],aspirations:[],saved:[],preferences:defaults};
 type Data=State&{db:SQLiteDatabase;ready:boolean;busy:boolean;error:string;refresh:()=>Promise<void>;run:(fn:()=>Promise<unknown>)=>Promise<boolean>;clearError:()=>void};

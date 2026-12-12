@@ -1,3 +1,4 @@
+import type {DeadlineOptions} from './deadline-rules.ts';
 export const kinds = ['experience','event','session','rest','buffer'] as const;
 export type Kind = typeof kinds[number];
 export const statuses = ['planned','started','paused','completed','abandoned'] as const;
@@ -6,7 +7,7 @@ export type Interval = { start: number; end: number };
 export type Subtask = {id:string;title:string;completed:boolean};
 export type Recurrence = {seriesId:string;frequency:'daily'|'weekly';count:number;index:number};
 export type Session = Interval & { id: string; title: string; kind: Kind; status: Status; activityId: string | null; taskId: string | null; buffer: number; dimension: string; revision: number; approvalKey: string; completedAt?: number | null; allDay?:boolean|number;seriesId?:string|null;dependsOn?:string|null;subtask?:string;subtaskDone?:number; recurrence?:Recurrence|null; subtasks?:Subtask[] };
-export type Task = { id: string; title: string; deadline: number | null; importance: number; completed: number; dependencyIds?:string[] };
+export type Task = { id: string; title: string; deadline: number | null; importance: number; completed: number; dependencyIds?:string[]; deadlineOptions?:DeadlineOptions|null };
 export function localDate(date = new Date()) { return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-'); }
 export function validDate(value: string) {
  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;

@@ -1,3 +1,4 @@
+import {deadlineLabel,deadlineOptions,parseDeadline} from '../src/deadline-rules';
 import React,{useState} from 'react';
 import {useLocalSearchParams,useRouter} from 'expo-router';
 import {Text,View} from 'react-native';
@@ -10,7 +11,7 @@ import {newId} from '../src/ids';
 import {dimensions} from '../src/theme-tokens';
 import {useTheme} from '../src/theme';
 
-export default function Plan(){const d=useData();return !d.ready?<Screen><Loading/></Screen>:<Editor/>;}
+export default function Plan(){const d=useData();const {taskId,mode}=useLocalSearchParams<{taskId?:string;mode?:string}>();return !d.ready?<Screen><Loading/></Screen>:taskId&&mode!=='session'&&!d.tasks.some(t=>t.id===taskId)?<Screen><Header title="Task unavailable"/><Body>This task is no longer in this workspace.</Body></Screen>:<Editor key={taskId??'new'}/>;}
 function Editor(){
  const d=useData(),router=useRouter(),{colors}=useTheme();
  const params=useLocalSearchParams<{id?:string;activityId?:string;start?:string;date?:string;mode?:string;taskId?:string;title?:string;minutes?:string;journeyId?:string;aspirationId?:string}>();
@@ -22,7 +23,8 @@ function Editor(){
  const [endDate,setEndDate]=useState(existing&&!existing.allDay?localDate(new Date(existing.end)):''),[endTime,setEndTime]=useState(existing&&!existing.allDay?new Date(existing.end).toTimeString().slice(0,5):'');
  const [minutes,setMinutes]=useState(String(activity?.minutes??params.minutes??60)),[buffer,setBuffer]=useState(String(existing?.buffer??d.preferences.buffer));
  const [kind,setKind]=useState<Kind>(existing?.kind??(activity?'experience':params.mode==='session'?'session':'event')),[dimension,setDimension]=useState(existing?.dimension??activity?.dimension??'Neutral');
- const [deadline,setDeadline]=useState(task?.deadline?localDate(new Date(task.deadline)):''),[importance,setImportance]=useState(task?.importance??2),[dependencyIds,setDependencyIds]=useState(task?.dependencyIds??[]);
+ const options=task?deadlineOptions(task):null;
+ const [deadline,setDeadline]=useState(options?.day??(task?.deadline!=null?localDate(new Date(task.deadline)):'')),[deadlineTime,setDeadlineTime]=useState(!options?.day&&task?.deadline!=null?new Date(task.deadline).toTimeString().slice(0,5):''),[finalAlert,setFinalAlert]=useState(options?.final??false),[importance,setImportance]=useState(task?.importance??2),[dependencyIds,setDependencyIds]=useState(task?.dependencyIds??[]);
  const [taskId,setTaskId]=useState<string|null>(existing?.taskId??(!taskMode?params.taskId??null:null));
  const [allDay,setAllDay]=useState(Boolean(existing?.allDay)),[repeat,setRepeat]=useState<'none'|'daily'|'weekly'>('none'),[count,setCount]=useState('4');
  const [subtasks,setSubtasks]=useState(existing?.subtasks?.map(s=>s.title).join('\n')??''),[review,setReview]=useState<Session[]|null>(null),[message,setMessage]=useState(''),[journeyIds,setJourneyIds]=useState<string[]>(existing?d.journeySessions.filter(l=>l.session_id===existing.id).map(l=>l.journey_id):params.journeyId?[params.journeyId]:[]);
@@ -55,9 +57,10 @@ function Editor(){
   }catch(e){setMessage(e instanceof Error?e.message:'Check this plan.');}
  }
  async function saveTask(){
-  setMessage('');let due:number|null=null;
-  try{if(deadline)due=atLocal(deadline,'23:59');}catch(e){setMessage(e instanceof Error?e.message:'Invalid date');return;}
-  if(await d.run(()=>putTask(d.db,{id,title,deadline:due,importance,completed:task?.completed??0,dependencyIds})))router.replace('/journey');
+  setMessage('');
+  try{const due=parseDeadline(deadline,deadlineTime,finalAlert);
+   if(await d.run(()=>putTask(d.db,{id,title,...due,importance,completed:task?.completed??0,dependencyIds})))router.replace('/tasks');
+  }catch(e){setMessage(e instanceof Error?e.message:'Invalid deadline');}
  }
  async function approve(){
   if(!review)return;
@@ -72,11 +75,14 @@ function Editor(){
    <Field accessibilityLabel="Title" placeholder="What would you like to do?" maxLength={160} value={title} onChangeText={setTitle}/>
    {taskMode?<>
     <Field accessibilityLabel="Deadline YYYY-MM-DD optional" placeholder="Deadline YYYY-MM-DD · optional" value={deadline} onChangeText={setDeadline}/>
-    <Body muted>A deadline marks the end of the chosen local day; it does not reserve time.</Body>
+    {Boolean(deadline.trim())&&<><Field accessibilityLabel="Deadline time HH:MM optional" placeholder="Time HH:MM · optional" value={deadlineTime} onChangeText={setDeadlineTime}/><Body muted>{deadlineTime.trim()?'Phone reminders are set for 24 hours and 1 hour before the deadline.':'With no time set, the phone reminder is at 9 AM on the due date.'}</Body>{Boolean(deadlineTime.trim())&&<Chip label="Add a 15-minute reminder" selected={finalAlert} onPress={()=>setFinalAlert(x=>!x)}/>}</>}
+    {task&&<Body muted>{task.completed?'Completed':task.deadline!==null?'Current deadline: '+deadlineLabel(task):'Open task'}</Body>}
+    {!d.preferences.deadlineReminders.enabled&&<Button secondary label="Set up phone reminders" onPress={()=>router.push('/notifications')}/>}
     <Row>{[1,2,3].map(i=><Chip key={i} label={['','Low','Important','Highest'][i]!} selected={importance===i} onPress={()=>setImportance(i)}/>)}</Row>
     <Title small>Prerequisite tasks</Title><Body muted>Optional. These must be completed before you start this task’s sessions or complete the overall task.</Body>
     <Row>{d.tasks.filter(t=>t.id!==id).map(t=><Chip key={t.id} label={t.title} selected={dependencyIds.includes(t.id)} onPress={()=>setDependencyIds(ids=>ids.includes(t.id)?ids.filter(x=>x!==t.id):[...ids,t.id])}/>)}</Row>
     <Button disabled={d.busy||!title.trim()} label="Save task" onPress={()=>void saveTask()}/>
+    {task&&<Button secondary disabled={d.busy} label={task.completed?'Reopen task':'Mark task done'} onPress={()=>void d.run(()=>putTask(d.db,{...task,completed:task.completed?0:1}))}/>}
    </>:<>
     <Row>{kinds.map(value=><Chip key={value} label={value} selected={kind===value} onPress={()=>setKind(value)}/>)}</Row>
     <Chip label={allDay?'All day · reserves the whole day':'Make this an all-day commitment'} selected={Boolean(allDay)} onPress={()=>setAllDay(v=>!v)}/>
