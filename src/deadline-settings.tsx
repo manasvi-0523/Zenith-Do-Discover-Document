@@ -28,13 +28,13 @@ export function DeadlineSettings(){
 
  async function save(enabled:boolean){
   if(busy||!supported)return;
-  const quietFrom=from.trim(),quietTo=to.trim();
-  if(quiet&&!validQuietHours(quietFrom,quietTo)){setStatus('Enter two different times in 24-hour HH:MM format.');return;}
+  const quietFrom=enabled?from.trim():prefs.quietFrom,quietTo=enabled?to.trim():prefs.quietTo;
+  if(enabled&&quiet&&!validQuietHours(quietFrom,quietTo)){setStatus('Enter two different times in 24-hour HH:MM format.');return;}
   setBusy(true);
   try{
    const osAllowed=enabled?await notificationPermission(true):false;
    if(await d.run(()=>writePreference(d.db,'settings',{...d.preferences,deadlineReminders:{
-    enabled,quiet,quietFrom,quietTo,
+    enabled,quiet:enabled?quiet:prefs.quiet,quietFrom,quietTo,
    }}))){
     setAllowed(osAllowed);
     setStatus(!enabled?'Phone reminders are off. Your inbox still works.':osAllowed?'Reminder settings saved.':'Allow Zenith notifications in phone settings. The inbox still works.');
