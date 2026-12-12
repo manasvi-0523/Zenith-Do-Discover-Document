@@ -62,21 +62,25 @@ export async function notificationPermission(request=false){
  return true;
 }
 
-type Payload={source:typeof marker;scope:string;taskId:string;deadline:number;at:number;kind:DeadlineReminder['kind']};
+async function preciseTiming(){
+ return Platform.OS==='android'&&(await Notifications.getExactAlarmPermissionsAsync().catch(()=>null))?.granted===true;
+}
+
+type Payload={source:typeof marker;scope:string;taskId:string;deadline:number;at:number;kind:DeadlineReminder['kind'];precise:boolean};
 function payload(req:Notifications.NotificationRequest):Payload|null{
  const d=req.content.data;
  if(d?.source!==marker||typeof d.scope!=='string'||typeof d.taskId!=='string'||typeof d.deadline!=='number'||typeof d.at!=='number')return null;
  if(d.kind!=='day'&&d.kind!=='hour'&&d.kind!=='final'&&d.kind!=='morning'&&d.kind!=='snooze')return null;
- return {source:marker,scope:d.scope,taskId:d.taskId,deadline:d.deadline,at:d.at,kind:d.kind};
+ return {source:marker,scope:d.scope,taskId:d.taskId,deadline:d.deadline,at:d.at,kind:d.kind,precise:d.precise===true};
 }
 function identity(r:DeadlineReminder,scope:string){
  return [marker,scope,encodeURIComponent(r.taskId),r.kind,r.at,r.deadline].join(':');
 }
-async function schedule(r:DeadlineReminder,scope:string){
+async function schedule(r:DeadlineReminder,scope:string,precise:boolean){
  if(r.at<=Date.now())return;
  await Notifications.scheduleNotificationAsync({identifier:identity(r,scope),content:{
   title:r.title,body:r.body,sound:'default',categoryIdentifier:r.snooze?snoozeCategory:viewCategory,
-  data:{source:marker,scope,taskId:r.taskId,deadline:r.deadline,at:r.at,kind:r.kind},
+  data:{source:marker,scope,taskId:r.taskId,deadline:r.deadline,at:r.at,kind:r.kind,precise},
  },trigger:{type:Notifications.SchedulableTriggerInputTypes.DATE,date:new Date(r.at),channelId:channel}});
 }
 
@@ -86,7 +90,7 @@ async function scheduleOneOff(scope:string,build:()=>DeadlineReminder|null){
   const reminder=build();
   if(!reminder)return false;
   // Put the replacement in place first; a scheduler failure must not drop an earlier snooze.
-  await schedule(reminder,scope);
+  await schedule(reminder,scope,await preciseTiming());
   for(const item of await Notifications.getAllScheduledNotificationsAsync()){
    const prior=payload(item);
    if(prior?.scope===scope&&prior.taskId===reminder.taskId&&prior.kind==='snooze'&&item.identifier!==identity(reminder,scope)){
@@ -112,6 +116,7 @@ export function useQuickDeadlineReminder(){
 async function reconcile(scope:string|null,tasks:Task[],prefs:ReminderPreferences|null){
  if(!native)return;
  const enabled=Boolean(scope&&prefs?.enabled)&&await notificationPermission();
+ const precise=enabled&&await preciseTiming();
  const now=Date.now(),todo=new Map(tasks.filter(t=>!t.completed).map(task=>[task.id,task]));
  const scheduled=await Notifications.getAllScheduledNotificationsAsync();
  const existing=new Set(scheduled.map(item=>item.identifier));
@@ -126,16 +131,18 @@ async function reconcile(scope:string|null,tasks:Task[],prefs:ReminderPreference
   if(!data)continue;
   const task=todo.get(data.taskId);
   const intended=remaining.get(req.identifier);
-  if(intended&&req.content.title===intended.title&&req.content.body===intended.body&&req.content.categoryIdentifier===(intended.snooze?snoozeCategory:viewCategory)){
+  if(intended&&data.precise===precise&&req.content.title===intended.title&&req.content.body===intended.body&&req.content.categoryIdentifier===(intended.snooze?snoozeCategory:viewCategory)){
    remaining.delete(req.identifier);
-  }else if(enabled&&data.scope===scope&&data.kind==='snooze'&&task&&task.deadline===data.deadline&&data.at>now&&prefs&&
-   !planned.some(r=>r.taskId===data.taskId&&Math.abs(r.at-data.at)<=5*minute)&&
-   oneOffDeadlineReminder(task,prefs,data.at-minute,minute)){
-   // Preserve a still-valid explicit snooze across foreground reconciliations.
    continue;
-  }else await Notifications.cancelScheduledNotificationAsync(req.identifier);
+  }
+  const preserved=enabled&&data.scope===scope&&data.kind==='snooze'&&task&&task.deadline===data.deadline&&data.at>now&&prefs&&
+   !planned.some(r=>r.taskId===data.taskId&&Math.abs(r.at-data.at)<=5*minute)
+   ?oneOffDeadlineReminder(task,prefs,data.at-minute,minute):null;
+  if(preserved&&data.precise===precise&&req.content.title===preserved.title&&req.content.body===preserved.body)continue;
+  await Notifications.cancelScheduledNotificationAsync(req.identifier);
+  if(preserved&&scope)await schedule(preserved,scope,precise);
  }
- if(scope)for(const r of remaining.values())await schedule(r,scope);
+ if(scope)for(const r of remaining.values())await schedule(r,scope,precise);
  // Remove stale notifications already on the lock screen when the task changes or the workspace closes.
  for(const notification of await Notifications.getPresentedNotificationsAsync()){
   const data=payload(notification.request);
