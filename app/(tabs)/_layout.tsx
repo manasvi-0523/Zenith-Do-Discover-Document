@@ -21,7 +21,7 @@ function CreateTab({onPress}:{onPress:()=>void}){
 }
 export default function MainTabs(){
  const {colors}=useTheme(),router=useRouter(),{bottom}=useSafeAreaInsets();
- const tabIcon=(name:React.ComponentProps<typeof Ionicons>['name'],active:React.ComponentProps<typeof Ionicons>['name'])=>({focused,color}:{focused:boolean;color:string})=>(
+ const tabIcon=(name:React.ComponentProps<typeof Ionicons>['name'],active:React.ComponentProps<typeof Ionicons>['name'])=>({focused,color}:{focused:boolean;color:unknown})=>(
   <View style={{minWidth:43,height:28,borderRadius:16,backgroundColor:focused?colors.auraContainer:'transparent',alignItems:'center',justifyContent:'center'}}>
    <Ionicons name={focused?active:name} size={20} color={typeof color==='string'?color:colors.text}/>
   </View>
