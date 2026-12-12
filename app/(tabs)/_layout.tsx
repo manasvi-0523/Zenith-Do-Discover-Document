@@ -21,10 +21,15 @@ function CreateTab({onPress}:{onPress:()=>void}){
 }
 export default function MainTabs(){
  const {colors}=useTheme(),router=useRouter(),{bottom}=useSafeAreaInsets();
- return <Tabs screenOptions={{headerShown:false,tabBarHideOnKeyboard:true,tabBarStyle:{backgroundColor:colors.background,borderTopColor:colors.outline,height:visual.nav+bottom,paddingTop:6,paddingBottom:bottom},tabBarActiveTintColor:colors.auraText,tabBarInactiveTintColor:colors.text,tabBarActiveBackgroundColor:colors.auraContainer,tabBarLabelStyle:{fontFamily:fonts.sans,fontSize:10,marginTop:3},tabBarItemStyle:{minHeight:48,borderRadius:20}}}>
-<Tabs.Screen name="index" options={{title:'Home',tabBarIcon:({color,focused})=><Ionicons name={focused?'home':'home-outline'} color={typeof color === 'string' ? color : colors.text} size={21}/>}}/>
-<Tabs.Screen name="discover" options={{title:'Discover',tabBarIcon:({color})=><Ionicons name="compass-outline" color={typeof color === 'string' ? color : colors.text} size={21}/>}}/>
+ const tabIcon=(name:React.ComponentProps<typeof Ionicons>['name'],active:React.ComponentProps<typeof Ionicons>['name'])=>({focused,color}:{focused:boolean;color:string})=>(
+  <View style={{minWidth:43,height:28,borderRadius:16,backgroundColor:focused?colors.auraContainer:'transparent',alignItems:'center',justifyContent:'center'}}>
+   <Ionicons name={focused?active:name} size={20} color={typeof color==='string'?color:colors.text}/>
+  </View>
+ );
+ return <Tabs screenOptions={{headerShown:false,tabBarHideOnKeyboard:true,tabBarStyle:{backgroundColor:colors.background,borderTopColor:colors.outline,height:visual.nav+bottom,paddingTop:6,paddingBottom:bottom},tabBarActiveTintColor:colors.auraText,tabBarInactiveTintColor:colors.text,tabBarLabelStyle:{fontFamily:fonts.sans,fontSize:10,marginTop:3},tabBarItemStyle:{minHeight:48,borderRadius:20}}}>
+<Tabs.Screen name="index" options={{title:'Home',tabBarIcon:tabIcon('home-outline','home')}}/>
+<Tabs.Screen name="discover" options={{title:'Discover',tabBarIcon:tabIcon('compass-outline','compass')}}/>
 <Tabs.Screen name="create" listeners={{tabPress:e=>{e.preventDefault();router.push('/create-sheet');}}} options={{title:'',tabBarButton:()=> <CreateTab onPress={()=>router.push('/create-sheet')}/>}}/>
-<Tabs.Screen name="journey" options={{title:'Journey',tabBarIcon:({color})=><Ionicons name="trail-sign-outline" color={typeof color === 'string' ? color : colors.text} size={21}/>}}/>
-<Tabs.Screen name="journal" options={{title:'Journal',tabBarIcon:({color})=><Ionicons name="journal-outline" color={typeof color === 'string' ? color : colors.text} size={21}/>}}/>
+<Tabs.Screen name="journey" options={{title:'Journey',tabBarIcon:tabIcon('trail-sign-outline','trail-sign')}}/>
+<Tabs.Screen name="journal" options={{title:'Journal',tabBarIcon:tabIcon('journal-outline','journal')}}/>
 </Tabs>;}
