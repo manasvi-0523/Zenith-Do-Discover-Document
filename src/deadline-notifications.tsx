@@ -11,8 +11,8 @@ import {minute,planDeadlineReminders,oneOffDeadlineReminder,type DeadlineReminde
 
 const channel='zenith-deadlines';
 const marker='zenith.deadline/v1';
-const view='view-deadline', snooze='snooze-deadline';
-const viewCategory='zenith-deadline-view', snoozeCategory='zenith-deadline-snooze';
+const view='view_deadline', snooze='snooze_deadline';
+const viewCategory='zenith_deadline_view', snoozeCategory='zenith_deadline_snooze';
 const native=Platform.OS==='android'||Platform.OS==='ios';
 let pending=Promise.resolve();
 let configured:Promise<unknown>|undefined;
