@@ -1,41 +1,74 @@
-import React,{useEffect,useRef} from 'react';
-import {AccessibilityInfo,Animated,Easing,View} from 'react-native';
-import Svg,{Circle,Defs,LinearGradient,Path,Stop} from 'react-native-svg';
+import React from 'react';
+import {View} from 'react-native';
+import Animated, {Easing, ReduceMotion, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming} from 'react-native-reanimated';
+import Svg, {Circle, Defs, LinearGradient, Path, RadialGradient, Stop} from 'react-native-svg';
 import type {DayState} from './living';
 
-export function LivingSky({hour,state,size=82}:{hour:number;state:DayState;size?:number}){
- const drift=useRef(new Animated.Value(0)).current;
- const night=hour<6||hour>=21, dusk=!night&&hour>=17, morning=hour<12;
- const landscape=state==='weekend'||state==='opportunity'||state==='completed';
- const busy=state==='busy'||state==='offline';
- const horizon=night?'#756991':dusk?'#C97B80':'#EDB16C';
- useEffect(()=>{
-  let alive=true;
-  const movement=Animated.sequence([
-   Animated.timing(drift,{toValue:1,duration:2200,easing:Easing.inOut(Easing.sin),useNativeDriver:true}),
-   Animated.timing(drift,{toValue:0,duration:2600,easing:Easing.inOut(Easing.sin),useNativeDriver:true}),
-  ]);
-  void AccessibilityInfo.isReduceMotionEnabled().then(reduced=>{if(alive&&!reduced)movement.start();}).catch(()=>{});
-  const listener=AccessibilityInfo.addEventListener('reduceMotionChanged',reduced=>{if(reduced){movement.stop();drift.setValue(0);}});
-  return()=>{alive=false;movement.stop();listener.remove();};
- },[drift,hour,state]);
- return <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={{width:size,height:size*.86}}>
-  <Svg width="100%" height="100%" viewBox="0 0 120 102">
-   <Defs>
-    <LinearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={horizon} stopOpacity=".38"/><Stop offset="1" stopColor={horizon} stopOpacity="0"/></LinearGradient>
-    <LinearGradient id="sun" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#FFE29A"/><Stop offset="1" stopColor={dusk?'#D97575':'#EAA350'}/></LinearGradient>
-   </Defs>
-   <Path fill="url(#glow)" d="M4 76C8 38 29 14 52 9c26-8 57 4 64 32 9 33-21 51-51 52C35 96 6 92 4 76Z"/>
-   {night?<Path fill="#F3DEAA" d="M74 12c-12 7-10 26 6 31 5 1 10 0 15-3-4 12-17 17-28 11-11-5-16-18-10-29 4-7 10-10 17-10Z"/>:<Circle cx={morning?66:77} cy={morning||dusk?46:32} r={17} fill="url(#sun)"/>}
-   {!night&&!morning&&!dusk&&!busy&&<Path d="M77 6v6m18 1-3 5m12 12h-5M58 13l3 5" fill="none" stroke="#EAB66E" strokeWidth="2" strokeLinecap="round"/>}
-   {(night||state==='completed')&&<Path fill="#F5D18E" d="m34 16 2 5 5 2-5 2-2 5-2-5-5-2 5-2Zm66 33 2 4 4 2-4 2-2 4-2-4-4-2 4-2Z"/>}
-   {landscape?<><Path fill={night?'#5D607C':dusk?'#AD879C':'#AAB9A0'} d="M5 79c15-6 25-21 37-17 14 5 15 11 26 8 15-4 22-16 33-13 6 2 10 6 14 12v18H5Z"/><Path fill={night?'#727E88':'#7C9C83'} d="M4 88c19-11 28-12 47-5 23 9 40-11 65-7-5 12-29 19-57 20C38 97 19 95 4 88Z"/><Path stroke="#F5D6A0" strokeWidth="2" fill="none" strokeLinecap="round" d="M48 95c22-4 27-7 23-9s-8-4 5-7"/></>:null}
-  </Svg>
-  <Animated.View style={{position:'absolute',top:0,right:0,bottom:0,left:0,transform:[{translateX:drift.interpolate({inputRange:[0,1],outputRange:[0,4]})}]}}>
-   <Svg width="100%" height="100%" viewBox="0 0 120 102">
-    <Path fill={night?'#9389A8':'#D7C5CF'} d="M15 59c0-5 6-8 11-8 3-9 16-12 23-4 9-3 16 2 16 8 0 5-9 7-23 7-15 1-27 0-27-3Z"/>
-    <Path fill={night?'#B1A8BD':busy?'#BDCBD0':'#FFF0D8'} d={busy?'M24 64c0-6 8-10 16-9 2-10 18-14 27-6 11-4 23 3 23 10 10-1 18 4 18 8-1 7-24 9-44 8-23 0-40-3-40-11Z':'M54 56c2-4 8-6 14-5 2-7 14-10 20-3 8-2 15 0 17 5 8 1 12 4 10 7-4 5-23 5-34 5-17 0-31-3-27-9Z'}/>
-   </Svg>
-  </Animated.View>
- </View>;
+const palettes = {
+  morning: ['#FAD8B7', '#FFF0CF', '#F7AE54', '#FEF6E8', '#B0BA98', '#729985'],
+  afternoon: ['#C5DAE9', '#F8E8C7', '#F5B54A', '#FFF8EA', '#B3C49A', '#719982'],
+  evening: ['#B8A1C9', '#F0A98E', '#DD785F', '#F3D3CB', '#AB8296', '#796987'],
+  night: ['#383958', '#89769F', '#F9DF9F', '#ABA4C4', '#77779B', '#565D7C'],
+} as const;
+
+const cloud = 'M-15 65C-8 56 4 57 12 58C17 42 35 40 46 52C54 46 70 49 77 59C95 57 105 67 92 72C70 81 2 79-15 65Z';
+const sparkle = 'M0-7Q1-1 7 0Q1 1 0 7Q-1 1-7 0Q-1-1 0-7Z';
+
+export function LivingSky({hour,state,size=110}:{hour:number;state:DayState;size?:number}) {
+  const phase = hour < 6 || hour >= 21 ? 'night' : hour >= 17 ? 'evening' : hour < 12 ? 'morning' : 'afternoon';
+  const [sky,horizon,light,mist,hill,ground] = palettes[phase];
+  const open = state === 'weekend' || state === 'opportunity';
+  const busy = state === 'busy' || state === 'offline';
+  const complete = state === 'completed';
+  const sunY = phase === 'morning' ? 57 : phase === 'evening' ? 64 : 35;
+  const reduced = useReducedMotion();
+  const drift = useSharedValue(0);
+  const bloom = useSharedValue(1);
+
+  React.useEffect(() => {
+    if (reduced) return;
+    drift.set(withRepeat(withTiming(1,{duration:6800,easing:Easing.inOut(Easing.sin),reduceMotion:ReduceMotion.System}),2,true));
+    return () => cancelAnimation(drift);
+  },[drift,phase,state,reduced]);
+
+  React.useEffect(() => {
+    if (!complete || reduced) return;
+    bloom.set(0);
+    bloom.set(withTiming(1,{duration:650,easing:Easing.out(Easing.cubic),reduceMotion:ReduceMotion.System}));
+    return () => cancelAnimation(bloom);
+  },[bloom,complete,reduced]);
+
+  const cloudMotion = useAnimatedStyle(() => ({transform:[{translateX:drift.get()*6},{translateY:-drift.get()*2}]}));
+  const glowMotion = useAnimatedStyle(() => ({opacity:.65+drift.get()*.35}));
+  const bloomMotion = useAnimatedStyle(() => ({opacity:bloom.get(),transform:[{scale:.87+bloom.get()*.13}]}));
+  const layer = {position:'absolute',top:0,left:0,right:0,bottom:0} as const;
+
+  return <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={{width:size,height:size*.86}}>
+    <Svg width="100%" height="100%" viewBox="0 0 160 132">
+      <Defs>
+        <LinearGradient id="sky" x1="0%" y1="0%" x2="68%" y2="100%"><Stop offset="0%" stopColor={sky}/><Stop offset="100%" stopColor={horizon} stopOpacity=".32"/></LinearGradient>
+        <RadialGradient id="light"><Stop offset="0%" stopColor="#FFF5CC"/><Stop offset="100%" stopColor={light}/></RadialGradient>
+      </Defs>
+      <Path fill="url(#sky)" d="M8 90C2 69 17 53 27 36C40 13 70 6 95 9C126 12 146 30 152 59C161 92 139 111 108 119C66 131 18 125 8 90Z"/>
+      <Path d="M25 65C37 44 49 31 73 22M32 62C42 48 53 41 63 36M97 106C119 103 133 92 142 79" fill="none" stroke={mist} strokeOpacity=".58" strokeWidth="1.2" strokeLinecap="round"/>
+      {phase === 'night' ? <Path fill="url(#light)" d="M106 20C91 28 91 49 105 56C112 59 120 58 126 54C122 69 104 75 91 65C76 54 79 33 91 25C96 22 100 20 106 20Z"/> :
+        <Circle cx="101" cy={sunY} r="25" fill="url(#light)"/>}
+      <Path fill={hill} fillOpacity={open||complete?.92:.68} d="M11 96C29 87 38 77 56 79C73 80 77 68 94 72C115 79 127 75 145 87C142 108 120 115 92 121C58 127 24 119 11 96Z"/>
+      <Path fill={ground} d="M13 103C34 101 47 89 71 97C100 108 112 83 145 92C140 110 114 120 90 123C54 127 28 119 13 103Z"/>
+      {open&&<Path fill={horizon} d="M61 123C63 114 95 111 94 106C93 102 79 101 85 98C89 96 98 96 103 95C96 98 89 99 97 102C113 109 87 115 78 124Z"/>}
+      <Path stroke={mist} strokeOpacity=".65" fill="none" strokeLinecap="round" strokeWidth="1.4" d="M37 108l-2-6m2 6 3-4m83-2 2-6m-2 6-3-3m-74 14 2-5"/>
+      {[ [24,76],[44,70],[53,34],[71,49],[134,65],[119,85],[32,94],[51,112],[114,112],[76,21] ].map(([x,y])=><Circle key={x} cx={x} cy={y} r=".85" fill={mist} opacity=".65"/>)}
+    </Svg>
+    <Animated.View style={[layer,glowMotion]}><Svg width="100%" height="100%" viewBox="0 0 160 132">
+      {phase === 'night' ? <><Path d={sparkle} x="51" y="32" fill={light}/><Path d={sparkle} x="135" y="49" fill={mist}/><Circle cx="64" cy="52" r="2" fill={light}/></> : phase === 'afternoon'&&!busy ? <Path d="M101 4v-3m20 10 5-6m5 24 10-2m-9 20 8 4M74 17l-7-5" fill="none" stroke={light} strokeWidth="2.3" strokeLinecap="round"/> : null}
+    </Svg></Animated.View>
+    <Animated.View style={[layer,cloudMotion]}><Svg width="100%" height="100%" viewBox="0 0 160 132">
+      <Path d={cloud} x={busy?23:8} y={busy?-10:6} fill={mist} opacity={busy?.92:.78}/>
+      {busy&&<Path d={cloud} x="53" y="4" fill={sky} opacity=".83"/>}
+      <Path d="M16 77c28 8 44 5 63 2" fill="none" stroke={horizon} strokeOpacity=".7" strokeWidth="1.4" strokeLinecap="round"/>
+    </Svg></Animated.View>
+    {complete&&<Animated.View style={[layer,bloomMotion]}><Svg width="100%" height="100%" viewBox="0 0 160 132">
+      <Path d={sparkle} x="41" y="42" fill={light}/><Path d={sparkle} x="132" y="71" fill={mist}/><Path d={sparkle} x="56" y="92" fill={horizon}/>
+    </Svg></Animated.View>}
+  </View>;
 }
