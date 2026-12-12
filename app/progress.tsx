@@ -1,0 +1,25 @@
+import React,{useState} from 'react';
+import {View,Text,Pressable} from 'react-native';
+import {Ionicons} from '@expo/vector-icons';
+import {useRouter} from 'expo-router';
+import {Screen,Loading,ErrorCard,Button} from '../src/ui';
+import {Heading,Label,Pill,RoundIcon} from '../src/editorial-ui';
+import {useTheme} from '../src/theme';
+import {useData} from '../src/data';
+import {useClock} from '../src/use-clock';
+import {atLocal,localDate,shiftDay,timeLabel} from '../src/domain';
+import {measureParticipation as participationMetrics} from '../src/participation';
+import {fonts,dimensions,mix} from '../src/theme-tokens';
+import {DayShape} from '../src/living-ui';
+export default function Insights(){const d=useData(),r=useRouter(),{colors,dark}=useTheme(),now=useClock(),[period,setPeriod]=useState('This Month'),[show,setShow]=useState(false),date=localDate(new Date(now)),from=period==='All Time'?0:period==='3 Months'?atLocal(shiftDay(date,-89),'00:00'):atLocal(date.slice(0,7)+'-01','00:00'),metrics=participationMetrics(d.sessions,d.memories,from,now);
+ const panels=[['leaf-outline',metrics.completed,'Completed experiences','Activities you confirmed participating in.','#7FA98B'],['calendar-outline',metrics.days,'Days of participation','Distinct local days with recorded participation.','#F2A15A'],['layers-outline',metrics.domains,'Domains explored','Categories represented in those experiences.','#5B8DEF'],['journal-outline',metrics.reflections.length,'Recorded reflections','Entries explicitly recorded as reflections or experiences.','#B58AD0']] as const;
+ return <Screen><View style={{flexDirection:'row',alignItems:'center',gap:6}}><RoundIcon name="arrow-back" label="Go back" onPress={()=>r.back()}/><View style={{flex:1}}><Heading small>Growth Insights</Heading></View><DayShape state="morning" size={52}/></View><Label>A look at your exploration, participation, and learning over time.</Label><View style={{flexDirection:'row',gap:8}}>{['This Month','3 Months','All Time'].map(p=><Pill key={p} label={p} selected={p===period} onPress={()=>setPeriod(p)}/>)}</View><Label muted style={{fontSize:11}}>{from===0?'All dated records':localDate(new Date(from))} – {date}</Label>
+ {!d.ready?<Loading/>:<>{d.error&&<ErrorCard message={d.error}/>}
+ {panels.map(([icon,value,title,description,accent])=><Pressable key={title} accessibilityRole="button" accessibilityLabel={title+': '+value+'. View supporting records'} onPress={()=>setShow(!show)} style={({pressed})=>({flexDirection:'row',alignItems:'flex-start',gap:15,padding:19,borderRadius:16,borderWidth:1,borderColor:accent+'35',backgroundColor:mix(accent,dark?colors.surface:colors.background,dark?.25:.18),opacity:pressed?.75:1})}><Ionicons name={icon} size={28} color={dark?accent:colors.text}/><View style={{flex:1,gap:4}}><Text style={{fontFamily:fonts.serif,fontWeight:'700',fontSize:35,lineHeight:40,color:colors.text}}>{value}</Text><Label style={{fontWeight:'700'}}>{title}</Label><Label style={{fontSize:12,lineHeight:18}}>{description}</Label></View></Pressable>)}
+ {metrics.distribution.length>0&&<View style={{gap:12,paddingTop:10}}><Heading small>A little of everything</Heading>{metrics.distribution.map(({domain,count})=><View key={domain} style={{gap:6}}><View style={{flexDirection:'row',justifyContent:'space-between'}}><Label>{domain}</Label><Label>{count}</Label></View><View style={{height:7,borderRadius:5,backgroundColor:colors.outline}}><View style={{height:7,borderRadius:5,width:((count/metrics.completed*100)+'%') as import('react-native').DimensionValue,backgroundColor:(dimensions[domain as keyof typeof dimensions]??dimensions.Neutral)[0]}}/></View></View>)}</View>}
+ <Button secondary label={show?'Hide supporting records':'View supporting records'} onPress={()=>setShow(!show)}/>
+ {show&&<View style={{gap:8}}>{!metrics.records.length&&<Label muted>No completed experiences recorded in this period.</Label>}{metrics.records.map(s=><Pressable key={s.id} accessibilityRole="button" onPress={()=>r.push({pathname:'/session',params:{id:s.id}})} style={{minHeight:52,justifyContent:'center',gap:4}}><Label>{s.title}</Label><Label muted style={{fontSize:11}}>{localDate(new Date(s.completedAt!))} · {s.dimension}</Label></Pressable>)}{metrics.reflections.map(m=><Pill key={m.id} label={m.title||m.body.slice(0,70)} onPress={()=>r.push({pathname:'/memory',params:{id:String(m.id)}})}/>)}</View>}
+ <Heading small>Personal milestones</Heading>{d.milestones.filter(m=>m.completed&&m.completed_at&&new Date(m.completed_at).getTime()>=from&&new Date(m.completed_at).getTime()<=now).map(m=><Pill key={m.id} label={m.title} icon="checkmark-circle-outline" onPress={()=>r.push({pathname:'/journey-detail',params:{id:m.journey_id}})}/>)}
+ <Button secondary label="Tasks and commitments" onPress={()=>r.push('/tasks')}/><Label muted style={{fontSize:11,lineHeight:18}}>Participation is counted from completed experiences and events with a completion timestamp. Work sessions and tasks are excluded. Blank days are unknown. Counts describe your records; they do not assess personality, mental health, or personal worth.</Label></>}
+ </Screen>;
+}

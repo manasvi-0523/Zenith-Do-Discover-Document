@@ -10,6 +10,13 @@
         "buildType": "apk"
       },
       "environment": "preview"
+    },
+    "pitch": {
+      "extends": "preview",
+      "env": {
+        "EXPO_PUBLIC_ZENITH_PITCH": "1",
+        "EXPO_PUBLIC_ZENITH_PITCH_ON_LAUNCH": "1"
+      }
     }
   }
 }

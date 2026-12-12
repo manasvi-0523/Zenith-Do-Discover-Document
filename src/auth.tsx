@@ -6,6 +6,7 @@ import {createClient,processLock,type Session} from '@supabase/supabase-js';
 import {secureStorage} from './secure-storage';
 import {canOpenPrivate} from './session-policy';
 import {recoveryCode} from './auth-link';
+import {useShowcase} from './showcase';
 const url=process.env.EXPO_PUBLIC_SUPABASE_URL,key=process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 export const supabase=url==='https://ucjpflsbmuokfatifdvu.supabase.co'&&key?.startsWith('sb_publishable_')?createClient(url,key,{auth:{storage:secureStorage,autoRefreshToken:true,persistSession:true,detectSessionInUrl:false,lock:processLock,flowType:'pkce'}}):null;
 type AuthState={session:Session|null;ready:boolean;error:string|null;recovering:boolean;finishRecovery:()=>void;signOut:()=>Promise<void>};
@@ -26,4 +27,8 @@ export function AuthProvider({children}:{children:React.ReactNode}){
  async function signOut(){if(!supabase)return;const {error:e}=await supabase.auth.signOut({scope:'local'});if(e)throw e;setRaw(null);setRecovering(false);}
  return <Context.Provider value={{session,ready,error,recovering,finishRecovery:()=>setRecovering(false),signOut}}>{children}</Context.Provider>;
 }
-export const useAuth=()=>useContext(Context);
+export function useAuth(){
+ const auth=useContext(Context);
+ const {showcase}=useShowcase();
+ return showcase ? {...auth,session:null,recovering:false,error:null} : auth;
+}

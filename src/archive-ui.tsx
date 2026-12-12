@@ -1,0 +1,16 @@
+import React,{useState} from 'react';
+import {Image,Pressable,Text,View} from 'react-native';
+import {Ionicons} from '@expo/vector-icons';
+import {useTheme} from './theme';
+import {dimensions,fonts,mix} from './theme-tokens';
+import {memoryHeading,type Memory,type PhotoAsset} from './archive';
+import {photoSource} from './visual-assets';
+export function ArchivePhoto({photo,label,wide=false}:{photo:PhotoAsset;label:string;wide?:boolean}){const {colors}=useTheme(),[failed,setFailed]=useState(false);
+ return failed||!photo.mime.startsWith('image/')?<View style={{aspectRatio:wide?1.5:.85,backgroundColor:colors.container,alignItems:'center',justifyContent:'center',gap:10}}><Ionicons name={photo.mime.startsWith('video/')?'videocam-outline':photo.mime.startsWith('audio/')?'mic-outline':'image-outline'} size={29} color={colors.auraText}/><Text style={{fontFamily:fonts.sans,fontSize:12,color:colors.muted}}>{photo.mime.startsWith('video/')?'Video memory':photo.mime.startsWith('audio/')?'Voice memory':'Image unavailable'}</Text></View>:<Image source={photoSource(photo.uri)} accessibilityLabel={label} resizeMode="cover" onError={()=>setFailed(true)} style={{width:'100%',aspectRatio:wide?1.5:.85,backgroundColor:colors.container}}/>;
+}
+export function MemoryTile({memory:m,photos,wide,list,onPress,onFavourite}:{memory:Memory;photos:PhotoAsset[];wide:boolean;list:boolean;onPress:()=>void;onFavourite?:()=>void}){
+ const {colors,dark}=useTheme(),accent=(dimensions[m.category as keyof typeof dimensions]??dimensions.Neutral)[0],title=memoryHeading(m);
+ return <Pressable accessibilityRole="button" accessibilityLabel={m.occurred_on+'. '+title+(m.favourite?'. Favourite':'')+'. Open memory'} onPress={onPress} style={({pressed})=>({flex:1,opacity:pressed?.75:1,borderRadius:13,overflow:'hidden',backgroundColor:photos.length?colors.surface:mix(accent,colors.background,dark?.16:.11)})}>
+ {photos[0]&&!list?<View><ArchivePhoto photo={photos[0]} label={m.title||'Your memory'} wide={wide}/><View style={{position:'absolute',top:0,right:0}}><Pressable accessibilityRole="button" accessibilityLabel={m.favourite?'Remove favourite':'Keep as favourite'} onPress={e=>{e.stopPropagation();if(onFavourite)onFavourite();else onPress();}} style={{height:44,width:44,alignItems:'center',justifyContent:'center'}}><Ionicons name={m.favourite?'heart':'heart-outline'} size={21} color="#FFFFFF" style={{textShadowColor:'#00000080',textShadowRadius:4}}/></Pressable></View>{photos.length>1&&<View style={{position:'absolute',right:10,bottom:10,borderRadius:16,backgroundColor:'#191C22CC',padding:6}}><Text style={{color:'#FFFFFF',fontSize:10}}>{photos.length} moments</Text></View>}</View>:<View style={{padding:17,gap:12,minHeight:list?100:195}}><Text style={{fontFamily:fonts.sans,fontSize:11,color:colors.muted}}>{m.occurred_on}</Text>{m.kind==='quote'&&<Ionicons name="chatbox-outline" size={24} color={colors.text}/>}<Text numberOfLines={list?2:5} style={{fontFamily:fonts.serif,fontSize:wide?24:21,lineHeight:29,color:colors.text}}>{m.kind==='letter'?'Dear future me,':title}</Text>{m.title&&m.body&&<Text numberOfLines={3} style={{fontFamily:fonts.sans,fontSize:12,lineHeight:18,color:colors.muted}}>{m.body}</Text>}<Text style={{fontFamily:fonts.sans,color:colors.muted,fontSize:11}}>{m.category} · {m.kind}</Text></View>}
+ </Pressable>;
+}

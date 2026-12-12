@@ -3,16 +3,33 @@
     "name": "Zenith",
     "slug": "zenith",
     "owner": "manasvi0523",
-    "version": "0.2.0",
+    "version": "0.4.0",
     "scheme": "zenith",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose photographs to keep in your private Zenith memories.",
+          "cameraPermission": "Take a photograph for a private Zenith memory.",
+          "microphonePermission": "Allow Zenith to record audio only when you choose to capture a memory."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow Zenith to record audio only when you choose to capture a memory.",
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": false
+        }
+      ]
     ],
     "experiments": {
-      "typedRoutes": false
+      "typedRoutes": false,
+      "reactCompiler": true
     },
     "extra": {
       "eas": {
@@ -21,7 +38,11 @@
     },
     "android": {
       "package": "com.manasvi0523.zenith",
-      "allowBackup": false
+      "allowBackup": false,
+      "versionCode": 3,
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     }
   }
 }

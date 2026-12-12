@@ -1,2 +1,2 @@
-import {useEffect,useState} from 'react';import {AppState} from 'react-native';
-export function useClock(){const [now,setNow]=useState(Date.now());useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),30000);const sub=AppState.addEventListener('change',s=>{if(s==='active')setNow(Date.now());});return()=>{clearInterval(timer);sub.remove();};},[]);return now;}
+import {useEffect,useState} from 'react';import {AppState} from 'react-native';import {useShowcase} from './showcase';import {localDate,atLocal} from './domain';
+export function useClock(){const [now,setNow]=useState(Date.now()),{showcase}=useShowcase();useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),30000);const sub=AppState.addEventListener('change',s=>{if(s==='active')setNow(Date.now());});return()=>{clearInterval(timer);sub.remove();};},[]);return showcase?atLocal(localDate(new Date(now)),'12:05'):now;}

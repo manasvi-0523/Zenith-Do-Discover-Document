@@ -11,3 +11,11 @@ dist/
 *.pem
 *service-account*.json
 *credentials*.json
+
+.npm-cache/
+artifacts/
+verification/
+
+.expo-cli/
+audit-result.json
+verification-tests.txt

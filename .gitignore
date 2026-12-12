@@ -7,3 +7,11 @@ dist/
 *.jks
 *.keystore
 *.p8
+
+.npm-cache/
+artifacts/
+verification/
+
+.expo-cli/
+audit-result.json
+verification-tests.txt

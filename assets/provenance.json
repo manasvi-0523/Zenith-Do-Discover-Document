@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "templates": "Original authored, not verified external listings. All duration/cost values are estimates.",
+  "illustrations": "Original SVG artwork authored for Zenith",
+  "photography": [
+    {
+      "file": "assets/photos/landscape.jpg",
+      "source": "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1000&q=85",
+      "provider": "Unsplash",
+      "license": "https://unsplash.com/license",
+      "usage": "Illustrative activity photography, not evidence of participation or a venue recommendation",
+      "downloadedAt": "2026-12-11T17:16:56.621Z",
+      "sha256": "19e09ebbcf332549002eea466f3403ffa3024f9a185bd754191cac476da81fe9"
+    },
+    {
+      "file": "assets/photos/book.jpg",
+      "source": "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1000&q=85",
+      "provider": "Unsplash",
+      "license": "https://unsplash.com/license",
+      "usage": "Illustrative activity photography, not evidence of participation or a venue recommendation",
+      "downloadedAt": "2026-12-11T17:16:56.796Z",
+      "sha256": "b1bd827e98548e0db322011fcad0df7839f37a8cde3aba7d788e06132e8f452f"
+    },
+    {
+      "file": "assets/photos/sketch.jpg",
+      "source": "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1000&q=85",
+      "provider": "Unsplash",
+      "license": "https://unsplash.com/license",
+      "usage": "Illustrative activity photography, not evidence of participation or a venue recommendation",
+      "downloadedAt": "2026-12-11T17:16:56.936Z",
+      "sha256": "eed771ee49ea5ee24f7b5dadfccec6e4ff1b6a25f35f38afaf42d0b86dc86b80"
+    },
+    {
+      "file": "assets/photos/forest.jpg",
+      "source": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=85",
+      "provider": "Unsplash",
+      "license": "https://unsplash.com/license",
+      "usage": "Illustrative activity photography, not evidence of participation or a venue recommendation",
+      "downloadedAt": "2026-12-11T17:16:57.005Z",
+      "sha256": "09d8ea25f1dbdec37b842c5c4a82fb799547219d92867aedc7e98aaaa3d3a700"
+    },
+    {
+      "file": "assets/photos/together.jpg",
+      "source": "https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=1000&q=85",
+      "provider": "Unsplash",
+      "license": "https://unsplash.com/license",
+      "usage": "Illustrative activity photography, not evidence of participation or a venue recommendation",
+      "downloadedAt": "2026-12-11T17:16:57.190Z",
+      "sha256": "07c0b6a2125fc24333376d409cccdfc884050f445214153f132d8f7d80c67923"
+    },
+    {
+      "file": "assets/photos/work.jpg",
+      "source": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1000&q=85",
+      "provider": "Unsplash",
+      "license": "https://unsplash.com/license",
+      "usage": "Illustrative activity photography, not evidence of participation or a venue recommendation",
+      "downloadedAt": "2026-12-11T17:16:57.362Z",
+      "sha256": "16b36d244ae14f335f82696493eee93afe159412877bd3c19b9bf987c42fac56"
+    },
+    {
+      "file": "assets/photos/food.jpg",
+      "source": "https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=1000&q=85",
+      "provider": "Unsplash",
+      "license": "https://unsplash.com/license",
+      "usage": "Illustrative activity photography, not evidence of participation or a venue recommendation",
+      "downloadedAt": "2026-12-11T17:16:57.579Z",
+      "sha256": "dd995e84bbe9c60e9aeac8706363045f1b8b22015ecd1895783952cbcf40b3ae"
+    },
+    {
+      "file": "assets/photos/flowers.jpg",
+      "source": "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1000&q=85",
+      "provider": "Unsplash",
+      "license": "https://unsplash.com/license",
+      "usage": "Illustrative activity photography, not evidence of participation or a venue recommendation",
+      "downloadedAt": "2026-12-11T17:16:57.617Z",
+      "sha256": "7692dedcd273c43e79415fe6eb9b571ed0dea27824d584bbb1376067cc364e4e"
+    },
+    {
+      "file": "assets/photos/tea.jpg",
+      "source": "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=1000&q=85",
+      "provider": "Unsplash",
+      "license": "https://unsplash.com/license",
+      "usage": "Illustrative activity photography, not evidence of participation or a venue recommendation",
+      "downloadedAt": "2026-12-11T17:16:57.809Z",
+      "sha256": "ceb7039b746760709dc67fa2ca30fd40e12b1dbfce8764ce4d2e7f2c3fba989f"
+    },
+    {
+      "file": "assets/photos/sunset.jpg",
+      "source": "https://images.unsplash.com/photo-1472120435266-53107fd0c44a?auto=format&fit=crop&w=1000&q=85",
+      "provider": "Unsplash",
+      "license": "https://unsplash.com/license",
+      "usage": "Illustrative activity photography, not evidence of participation or a venue recommendation",
+      "downloadedAt": "2026-12-11T17:16:58.167Z",
+      "sha256": "987bf2a18324b028f723a2a76b5c0691cea00c40a55d8cdd812e2b2734c1f843"
+    }
+  ],
+  "fontLicense": "SIL Open Font License; bundled alongside font files"
+}
