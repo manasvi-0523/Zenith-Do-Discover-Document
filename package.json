@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types tests/run.mjs",
     "export:android": "expo export --platform android",
-    "native:check": "node scripts/check-native-config.mjs"
+    "native:check": "node scripts/check-native-config.mjs",
+    "security:scan": "node scripts/check-public-readiness.mjs"
   },
   "engines": {
     "node": ">=22.13.0"
