@@ -1,9 +1,42 @@
+# Dependencies and generated output
 node_modules/
 .expo/
 dist/
+build/
+coverage/
+.expo-shared/
+.eas/
+*.log
+.DS_Store
+Thumbs.db
+
+# Local configuration and private provider credentials
 .env
 .env.*
 !.env.example
+.npmrc
+.pypirc
 *.jks
 *.keystore
+*.pem
 *.p8
+*.p12
+*.pfx
+*.mobileprovision
+*.key
+*service-account*.json
+*credentials*.json
+google-services.json
+GoogleService-Info.plist
+
+# Local account data and private media
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.db-shm
+*.db-wal
+local-data/
+private-media/
+.idea/
