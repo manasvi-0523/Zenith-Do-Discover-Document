@@ -21,10 +21,10 @@ A dependency-free tracked-file scan has been added as **npm run security:scan**.
 
 | PR | Scope | Recommendation |
 | --- | --- | --- |
-| #1 | Early environment-readiness documentation | Close as superseded; retain the historical record. |
-| #2 | Independent Journe replica proposal | Close as superseded by Zenith's own approved product direction; no app implementation. |
+| #1 | Early environment-readiness documentation | **Closed as superseded** on 25 December; historical record retained. |
+| #2 | Independent Journe replica proposal | **Closed as superseded** on 25 December; no app implementation was removed. |
 | #3 | Independent Node/SQLite AURA prototype | Keep draft and separate. Reconcile identity, storage authority and API before integration. |
-| #4 | Early Android preview evidence | Close as superseded by later verification/build documents. |
+| #4 | Early Android preview evidence | **Closed as superseded** on 25 December; historical evidence retained. |
 | #5 | Merged mobile foundation | Retain merged. No further action on the historical PR. |
 | #6 | Home and Schedule refinement on foundation branch | Keep reviewable until Phase 0 integration is merged and device validated; do not duplicate-merge. |
 | #7 | Journal/Canvas/Journey refinement, stacked on #6 | Keep reviewable until Phase 0 integration is merged and device validated; do not duplicate-merge. |
@@ -45,6 +45,10 @@ Any additional hygiene changes in the stacked public-readiness pull request shou
 **Intellectual property and privacy:** The owner must choose a license (or consciously publish without one), confirm contributor approval and code ownership, verify rights to all artwork/fonts and check any student identity or research materials for consent. Publication cannot be approved by source tests alone.
 
 **Build:** An older signed preview APK exists for an earlier commit. The newer Phase 0 code has a passing JavaScript export but no independently verified signed installable APK or native Android end-to-end acceptance.
+
+## Historical inspection limits
+
+The reachable histories of 13 named branches were inventoried through the GitHub API (91 distinct commit identifiers in the inspected listing). High-confidence credential/academic-identifier patterns were checked against the retrieved text patches. No confirmed exposed credential was identified by that limited pattern scan. A match in the scanner's own pattern definition was classified as a false positive. This is not a comprehensive Git-object audit: patches may omit binary data, removed unreachable objects, attachments, other refs, or token formats not covered by the patterns. Human review, independent full-history scanning and credential-provider checks remain necessary.
 
 ## Owner-operated publication checklist
 
