@@ -1,4 +1,8 @@
-# Security review — 6 December 2026
+# Security review — 6 December 2026 (historical baseline)
+
+## Updated audit note — 25 December 2026
+
+The Phase 0 stabilization CI run on 25 December 2026 reported **three high-severity affected packages**: expo-router, query-string and decode-uri-component. They belong to one transitive URL-decoding chain. The older six-findings table below describes the 6 December foundation and must not be presented as the current installed dependency state. The remaining chain is **not fixed** or waived; review a compatible Expo Router/SDK upgrade separately with native deep-link regression tests. See the [public-readiness review](PUBLIC_READINESS.md) and the [Phase 0 CI evidence](https://github.com/manasvi-0523/Zenith-Do-Discover-Document/actions/runs/51743517414).
 
 ## Verified boundaries
 - Validated, unexpired account UUID required before private stack and account database mount.
