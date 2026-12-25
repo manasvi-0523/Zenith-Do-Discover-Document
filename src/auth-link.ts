@@ -21,7 +21,7 @@ export function linkError(url:string):string|null {
 
 function validCode(u:URL) {
   const codes = u.searchParams.getAll('code');
-  return codes.length === 1 && /^[a-zA-Z0-9_-]{8,512}$/.test(codes[0] ?? '') ? codes[0] : null;
+  return codes.length === 1 && /^[a-zA-Z0-9_-]{8,512}$/.test(codes[0] ?? '') ? (codes[0] ?? null) : null;
 }
 
 export function recoveryCode(url:string):string|null {
