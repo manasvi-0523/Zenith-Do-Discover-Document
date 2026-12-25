@@ -14,3 +14,4 @@ import './contextual-day.test.mjs';
 
 import './reconstruction.test.mjs';
 import './recovery-links.mjs';
+import './public-readiness.test.mjs';
