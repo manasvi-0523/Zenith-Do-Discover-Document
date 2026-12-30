@@ -1,9 +1,9 @@
 name: Zenith foundation checks
 on:
   push:
-    branches: [feat/zenith-foundation, feat/zenith-product-refinement]
+    branches: [main, feat/zenith-foundation, feat/zenith-product-refinement, 'chore/zenith-*']
   pull_request:
-    branches: [main, feat/zenith-foundation, feat/zenith-product-refinement]
+    branches: [main, feat/zenith-foundation, feat/zenith-product-refinement, 'chore/zenith-*']
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check tracked files for private credentials
+        run: npm run security:scan
       - run: npm test
       - name: Measure archive data algorithms
         run: node --experimental-strip-types scripts/benchmark-archive.mjs
