@@ -1,0 +1,52 @@
+name: Android emulator smoke (zero-spend)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'src/**'
+      - 'app.json'
+      - 'package*.json'
+      - 'scripts/android-smoke.sh'
+      - '.github/workflows/android-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-smoke-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  smoke:
+    # No private-repository compute or larger runners. No artifact upload.
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CI: 'true'
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci
+      - name: Generate native project without credentials
+        run: npx expo prebuild --platform android --no-install --non-interactive
+      - name: Build bundled Android release variant for the emulator
+        working-directory: android
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
+      - name: Enable emulator acceleration
+        run: |
+          test -e /dev/kvm
+          sudo chmod a+rw /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -accel-check
+      - name: Install emulator image
+        run: |
+          sdkmanager "system-images;android-35;google_apis;x86_64"
+          echo no | avdmanager create avd --force --name zenith-ci --package "system-images;android-35;google_apis;x86_64"
+      - name: Install and exercise native authentication entry
+        run: bash scripts/android-smoke.sh
