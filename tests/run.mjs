@@ -19,3 +19,5 @@ import './public-readiness.test.mjs';
 import './local-export.test.mjs';
 
 import './onboarding-policy.test.mjs';
+
+import './otp-recovery.test.mjs';

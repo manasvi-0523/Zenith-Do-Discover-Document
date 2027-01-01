@@ -41,8 +41,12 @@ jobs:
         run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
       - name: Install emulator and Android image
         run: |
-          sdkmanager --install "emulator" "system-images;android-35;google_apis;x86_64"
-          echo no | avdmanager create avd --force --name zenith-ci --package "system-images;android-35;google_apis;x86_64"
+          manager="$(command -v sdkmanager || find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          test -n "$manager" && test -x "$manager"
+          avd="$(dirname "$manager")/avdmanager"
+          test -x "$avd"
+          "$manager" --install "emulator" "system-images;android-35;google_apis;x86_64"
+          echo no | "$avd" create avd --force --name zenith-ci --package "system-images;android-35;google_apis;x86_64"
       - name: Enable emulator acceleration
         run: |
           test -c /dev/kvm

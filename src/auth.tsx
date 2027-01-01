@@ -8,6 +8,11 @@ import {canOpenPrivate} from './session-policy';
 import {linkError,recoveryCode,recoveryMessage} from './auth-link';
 const url=process.env.EXPO_PUBLIC_SUPABASE_URL,key=process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 export const supabase=url==='https://ucjpflsbmuokfatifdvu.supabase.co'&&key?.startsWith('sb_publishable_')?createClient(url,key,{auth:{storage:secureStorage,autoRefreshToken:true,persistSession:true,detectSessionInUrl:false,lock:processLock,flowType:'pkce'}}):null;
+// Recovery OTP sessions are isolated from the primary account session and never persisted.
+export function createRecoveryClient(){
+ if(!supabase||!url||!key)return null;
+ return createClient(url,key,{auth:{storageKey:'zenith-otp-recovery',persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,lock:processLock,flowType:'implicit'}});
+}
 type AuthState={session:Session|null;ready:boolean;error:string|null;recovering:boolean;finishRecovery:()=>void;signOut:()=>Promise<void>};
 const Context=createContext<AuthState>({session:null,ready:false,error:null,recovering:false,finishRecovery:()=>{},signOut:async()=>{}});
 export function AuthProvider({children}:{children:React.ReactNode}){

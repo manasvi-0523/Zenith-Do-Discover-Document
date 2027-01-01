@@ -10,7 +10,7 @@ import {migrate} from '../src/repository';
 import {Recovery} from '../src/recovery';
 import {Screen,Title,Body,Button} from '../src/ui';
 import {DataProvider} from '../src/data';
-const privateRoutes=['(tabs)','capture','create-sheet','settings','drawer','aura','schedule','plan','activity','session','memory','onboarding','profile','privacy','help','search','journal-edit','wellness','collection','journey-detail','progress','growth','export','notifications'] as const;
+const privateRoutes=['(tabs)','capture','create-sheet','settings','password','drawer','aura','schedule','plan','activity','session','memory','onboarding','profile','privacy','help','search','journal-edit','wellness','collection','journey-detail','progress','growth','export','notifications'] as const;
 function Navigation({signedIn}:{signedIn:boolean}){
  const {colors}=useTheme(),[reduced,setReduced]=useState(true);
  useEffect(()=>{
