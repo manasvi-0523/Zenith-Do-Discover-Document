@@ -1,0 +1,21 @@
+name: Dependency lockfile preparation (zero-spend)
+on:
+  push:
+    branches: [audit/zenith-dependency-preflight-20270101]
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Regenerate targeted lockfile changes using npm
+        run: |
+          node scripts/prepare-dependency-locks.mjs

@@ -1,28 +1,44 @@
 import React,{useState} from 'react';
+import {Pressable,View} from 'react-native';
 import {useRouter} from 'expo-router';
-import {View,Alert} from 'react-native';
-import {Screen,ListScreen,Title,Body,Button,Field,Row,Chip,Card,Loading,ErrorCard} from '../../src/ui';
+import {Ionicons} from '@expo/vector-icons';
+import {ListScreen,Screen,Body,Button,Chip,Row,Loading,ErrorCard} from '../../src/ui';
+import {Copy,TapIcon} from '../../src/visual-ui';
 import {useData} from '../../src/data';
-import {putTask,type Memory} from '../../src/repository';
-import {localDate,atLocal,shiftDay,type Task,type Session} from '../../src/domain';
-type JourneyRow={type:'memory';value:Memory}|{type:'task';value:Task}|{type:'session';value:Session}|{type:'collection';value:string};
+import {useTheme} from '../../src/theme';
+import {ArchivePhoto} from '../../src/archive-ui';
+import {EditorialImage} from '../../src/editorial-image';
+import {dimensions,mix} from '../../src/theme-tokens';
+import {useClock} from '../../src/use-clock';
+
 export default function Journey(){
- const d=useData(),r=useRouter(),[tab,setTab]=useState('Scrapbook'),[query,setQuery]=useState(''),[date,setDate]=useState(''),[collection,setCollection]=useState(''),[favourites,setFavourites]=useState(false),[period,setPeriod]=useState(7);
- const memories=d.memories.filter(m=>(!date||m.occurred_on===date)&&(!collection||m.collection===collection)&&(!favourites||m.favourite)&&(!query||m.body.toLowerCase().includes(query.toLowerCase())));
- const collections=[...new Set(d.memories.map(m=>m.collection).filter(Boolean))],since=atLocal(shiftDay(localDate(),-period+1),'00:00'),until=Date.now();
- const completed=d.sessions.filter(s=>s.status==='completed'&&s.completedAt!==null&&s.completedAt!==undefined&&s.completedAt>=since&&s.completedAt<=until),periodMemories=d.memories.filter(m=>m.occurred_on>=localDate(new Date(since))&&m.occurred_on<=localDate()),dimensions=[...new Set(completed.filter(s=>s.dimension!=='Neutral').map(s=>s.dimension))];
- const rows:JourneyRow[]=tab==='Scrapbook'?memories.map(value=>({type:'memory',value})):tab==='Progress'?[...d.tasks.map(value=>({type:'task' as const,value})),...d.sessions.map(value=>({type:'session' as const,value}))]:tab==='Collections'?collections.map(value=>({type:'collection',value})):periodMemories.map(value=>({type:'memory',value}));
- function confirmTask(t:Task){Alert.alert(t.completed?'Reopen this task?':'Confirm task completed?',t.completed?'You can plan another session when it suits you.':'Only confirm the overall task if it is actually finished. Individual sessions stay separate.',[{text:'Cancel',style:'cancel'},{text:'Confirm',onPress:()=>void d.run(()=>putTask(d.db,{...t,completed:t.completed?0:1}))}]);}
- const header=<><Body muted>THE LIFE YOU ARE LIVING</Body><Title>My Journey.</Title><Body>Not everything meaningful can be measured.</Body><Row>{['Scrapbook','Progress','Collections','Insights'].map(t=><Chip key={t} label={t} selected={tab===t} onPress={()=>setTab(t)}/>)}</Row>{d.error&&<ErrorCard message={d.error} retry={()=>void d.refresh().catch(()=>{})}/>}
- {tab==='Scrapbook'&&<><Field accessibilityLabel="Search memories" placeholder="Find a moment…" value={query} onChangeText={setQuery}/><Field accessibilityLabel="Filter occurrence date YYYY-MM-DD" placeholder="Jump to date · YYYY-MM-DD" value={date} onChangeText={setDate}/><Row><Chip label="Favourites" selected={favourites} onPress={()=>setFavourites(!favourites)}/>{collection&&<Chip label={collection+' · clear'} selected onPress={()=>setCollection('')}/>}</Row><Button label="Capture a moment" onPress={()=>r.push('/capture')}/><Body muted>Up to 1,000 recent memories · newest occurrence first</Body></>}
- {tab==='Progress'&&<><Title small>What you want to make room for</Title><Button secondary label="Saved / bucket list" onPress={()=>r.push({pathname:'/discover',params:{saved:'1'}})}/><Button label="New task & deadline" onPress={()=>r.push({pathname:'/plan',params:{mode:'task'}})}/><Body muted>Task completion and session completion are separate. Plans keep their own status.</Body></>}
- {tab==='Collections'&&<Body>Collections reference original memories. Add a collection name while writing or editing.</Body>}
- {tab==='Insights'&&<><Row>{[7,30].map(p=><Chip key={p} label={p===7?'Last 7 days':'Last 30 days'} selected={period===p} onPress={()=>setPeriod(p)}/>)}</Row><Card><Title small>A little of this chapter</Title><Body>{completed.length} commitments you confirmed completed in this period.</Body><Body>{periodMemories.length} memories dated in this period.</Body><Body>{dimensions.length} dimensions represented in those completed records.</Body><Body muted>These are recorded choices, not a measure of your whole life. Older records without a completion timestamp are excluded from period counts.</Body></Card><Button secondary label="View supporting commitments" onPress={()=>setTab('Progress')}/></>}</>;
+ const d=useData(),r=useRouter(),now=useClock(),{colors,dark}=useTheme(),[mode,setMode]=useState<'Atlas'|'Chapters'>('Atlas');
  if(!d.ready)return <Screen><Loading/></Screen>;
- return <ListScreen data={rows} header={header} keyExtractor={row=>row.type+'-'+(typeof row.value==='string'?row.value:row.value.id)} empty={<Card><Title small>Space for your story.</Title><Body>Nothing recorded for this view yet. An ordinary day belongs here too.</Body></Card>} renderItem={({item,index})=>{
-  if(item.type==='memory'){const m=item.value,previous=rows[index-1];return <View style={{gap:12}}>{(index===0||previous?.type!=='memory'||previous.value.occurred_on.slice(0,7)!==m.occurred_on.slice(0,7))&&<Title small>{m.occurred_on.slice(0,7)}</Title>}<Card><Body muted>{m.occurred_on} · {m.kind}{m.favourite?' · favourite':''}</Body><Title small>{m.body.slice(0,110)}</Title><Button secondary label="Revisit memory" onPress={()=>r.push({pathname:'/memory',params:{id:String(m.id)}})}/></Card></View>;}
-  if(item.type==='session'){const s=item.value;return <Card><Body muted>COMMITMENT · {s.status} · {new Date(s.start).toLocaleDateString()}</Body><Title small>{s.title}</Title><Button secondary label="Open commitment" onPress={()=>r.push({pathname:'/session',params:{id:s.id}})}/></Card>;}
-  if(item.type==='task'){const t=item.value;return <Card><Body muted>{t.completed?'COMPLETED TASK':'OPEN TASK'}{t.deadline?' · due '+new Date(t.deadline).toLocaleDateString():''}</Body><Title small>{t.title}</Title><Button secondary label="Edit task" onPress={()=>r.push({pathname:'/plan',params:{taskId:t.id}})}/><Button secondary disabled={d.busy} label={t.completed?'Reopen task':'Confirm task completed'} onPress={()=>confirmTask(t)}/>{!t.completed&&<Button secondary label="Plan a work session" onPress={()=>r.push({pathname:'/plan',params:{mode:'session',title:t.title,taskId:t.id}})}/>}</Card>;}
-  const c=item.value;return <Card><Title small>{c}</Title><Body muted>{d.memories.filter(m=>m.collection===c).length} memories</Body><Button secondary label="Open collection" onPress={()=>{setCollection(c);setQuery('');setDate('');setFavourites(false);setTab('Scrapbook');}}/></Card>;
+ const header=<>
+  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Copy kind="display">Journey</Copy><TapIcon name="add-outline" label="Begin a Journey" onPress={()=>r.push('/journey-detail')}/></View>
+  <Body>Your living atlas of experiences, exploration and growth.</Body>
+  <EditorialImage id={dark?'atlasNight':'atlas'} style={{width:'100%',height:140,borderRadius:12}}/>
+  <Row><Chip label="Atlas" selected={mode==='Atlas'} onPress={()=>setMode('Atlas')}/><Chip label="Chapters" selected={mode==='Chapters'} onPress={()=>setMode('Chapters')}/><Chip label="Growth insights" onPress={()=>r.push('/growth')}/></Row>
+  {d.error&&<ErrorCard message={d.error} retry={()=>void d.refresh().catch(()=>{})}/>}
+ </>;
+ return <ListScreen data={d.journeys} header={header} keyExtractor={j=>j.id} empty={<View style={{gap:12}}><Copy kind="section">Where will this chapter take you?</Copy><Body muted>Choose something you want to explore. Keep the experiences and memories that become part of it.</Body><Button label="Begin a Journey" onPress={()=>r.push('/journey-detail')}/></View>} renderItem={({item:j})=>{
+  const memoryIds=new Set(d.journeyMemories.filter(l=>l.journey_id===j.id).map(l=>l.memory_id));
+  const sessionIds=new Set(d.journeySessions.filter(l=>l.journey_id===j.id).map(l=>l.session_id));
+  const sessions=d.sessions.filter(s=>sessionIds.has(s.id)),milestones=d.milestones.filter(m=>m.journey_id===j.id);
+  const completed=sessions.filter(s=>s.status==='completed'&&s.kind==='experience');
+  const next=sessions.find(s=>s.start>=now&&s.status==='planned');
+  const cover=d.photos.find(p=>p.mime.startsWith('image/')&&(j.cover_memory_id!=null?p.memory_id===j.cover_memory_id:p.memory_id!==undefined&&memoryIds.has(p.memory_id)));
+  const accent=(dimensions[j.dimension as keyof typeof dimensions]??dimensions.Neutral)[0];
+  return <Pressable accessibilityRole="button" accessibilityLabel={'Open Journey '+j.title} onPress={()=>r.push({pathname:'/journey-detail',params:{id:j.id}})} style={({pressed})=>({paddingVertical:mode==='Atlas'?14:8,flexDirection:'row',alignItems:'center',gap:12,opacity:pressed?.76:1,borderBottomWidth:1,borderBottomColor:colors.outline})}>
+   <View style={{width:mode==='Atlas'?69:50,height:mode==='Atlas'?69:50,borderRadius:mode==='Atlas'?36:10,overflow:'hidden',alignItems:'center',justifyContent:'center',backgroundColor:mix(accent,colors.surface,.3)}}>
+    {cover?<ArchivePhoto photo={cover} label={j.title+' cover'}/>:<Ionicons name={mode==='Atlas'?'leaf-outline':'book-outline'} size={26} color={colors.text}/>}
+   </View>
+   <View style={{flex:1,gap:4}}><Copy kind="section">{j.title}</Copy>{Boolean(j.intention)&&<Copy muted>{j.intention}</Copy>}
+    <Copy kind="caption">{completed.length} completed · {memoryIds.size} {mode==='Atlas'?'memories':'chapter memories'}</Copy>
+    {Boolean(milestones.length)&&<Copy kind="caption" muted>{milestones.filter(m=>m.completed).length} of {milestones.length} milestones recorded</Copy>}
+    {next&&<Copy kind="caption" muted>Coming up · {next.title}</Copy>}
+   </View>
+   <Ionicons name="chevron-forward" size={16} color={colors.muted}/>
+  </Pressable>;
  }}/>;
 }

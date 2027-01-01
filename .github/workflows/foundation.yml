@@ -1,9 +1,9 @@
 name: Zenith foundation checks
 on:
   push:
-    branches: [feat/zenith-foundation]
+    branches: [main, feat/zenith-foundation, feat/zenith-product-refinement, 'chore/zenith-*']
   pull_request:
-    branches: [main]
+    branches: [main, feat/zenith-foundation, feat/zenith-product-refinement, 'chore/zenith-*']
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,11 +16,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check tracked files for private credentials
+        run: npm run security:scan
       - run: npm test
+      - name: Measure archive data algorithms
+        run: node --experimental-strip-types scripts/benchmark-archive.mjs
       - run: npm ci
       - run: npm run typecheck
       - run: npx expo install --check
+      - run: node scripts/check-expo-doctor.mjs
+      - name: Record SDK media module compatibility
+        run: node -e "const m=require('expo/bundledNativeModules.json'); console.log(JSON.stringify(Object.fromEntries(Object.entries(m).filter(([k])=>/expo-(image|audio|video|file-system)/.test(k)))));"
+      - run: npm run native:check
       - run: npm run export:android
+      - name: Probe unauthenticated AURA boundary
+        run: node scripts/probe-gateway.mjs
       - name: Dependency audit
         if: always()
         run: npm audit --json > audit.json
@@ -35,4 +45,6 @@ jobs:
           path: |
             package-lock.json
             audit.json
+            benchmark-archive.json
+            gateway-boundary.json
           if-no-files-found: warn

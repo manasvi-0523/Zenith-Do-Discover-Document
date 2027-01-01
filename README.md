@@ -1,52 +1,77 @@
 # Zenith × AURA
 
-Android-first life companion: Discover → Commit → Do → Document → Reflect.
+**Zenith** is an Android-first personal experience companion. It connects discovering meaningful activities with explicitly approved plans, real-world participation, private memories, and reflection.
 
-Continue branch `feat/zenith-foundation` and PR #5. This is an evolving development preview, not a verified production release.
+**Experience loop:** Discover → Commit → Do → Document → Reflect.
 
-## Run
-Node 22.13+ (Node 22 CI).
-```sh
-npm ci
-# Copy .env.example to .env and set the designated Supabase publishable key.
-npm start
-```
-The exact CI-generated lockfile is committed; installation uses reproducible npm ci.
+> **Development status:** This repository is an experimental Expo/React Native application, **not a production or publicly deployed service**. Source-level checks pass for the Phase 0 integration branch; authenticated native-device workflows, cloud sync, and an updated installable Android package have not been certified. See [release status](docs/PUBLIC_READINESS.md).
 
-The client accepts only https://ucjpflsbmuokfatifdvu.supabase.co with a publishable key. No OpenRouter secret belongs in the app.
-Authentication is required before private routes and account-specific databases mount.
-For email verification/recovery, allow `zenith://sign-in` in Supabase Auth redirect URLs and open links on the initiating device. Native redirect delivery and real authentication still need device verification; Expo Go cannot prove a standalone custom-scheme flow.
+## Technology
 
-## Verify
-```sh
+- Expo / React Native, TypeScript, Expo Router.
+- Account-scoped SQLite for local activities, commitments, tasks, Journeys and ordinary memories.
+- Device SecureStore for authentication and separately private check-ins, subject to native-device verification.
+- Supabase Authentication and an authenticated Edge Function for the optional AURA client.
+- AURA uses server-side model inference and explicit processing consent; model credentials must never be embedded in the app.
+
+The mobile app is currently configured for the existing Zenith Supabase project. The project URL and publishable client key are not service-role credentials. Developers must use authorized project credentials; contributors should never access another person's production data.
+
+## Local development
+
+Requirements: Node.js 22.13+ and npm. Android native verification requires a device or an appropriately configured emulator.
+
+1. Clone the repository and install exact dependencies with **npm ci**.
+2. Copy **.env.example** to **.env** and set the authorized publishable Supabase key. Do not commit **.env**.
+3. Run **npm start** and launch the development app using the Expo instructions for your environment.
+
+Do not place OpenRouter keys, Supabase service-role keys, signing material, or private test-account credentials in EXPO_PUBLIC variables, source files, screenshots or PR comments.
+
+## Verification
+
+Run these commands from the repository root:
+
+~~~sh
+npm run security:scan
 npm test
+npm ci
 npm run typecheck
 npx expo install --check
+node scripts/check-expo-doctor.mjs
+npm run native:check
 npm run export:android
 npm audit
-```
-Tests run in one process, including SQLite integration tests, to work in restricted Windows environments. Test fixtures are synthetic and separate from production.
+~~~
 
-## Implemented source
-- Home reads real local tasks, commitments, availability and weekly intentions. At most one deterministic SideQuest suggestion; dismissals persist.
-- Day schedule, local date/DST validation, overnight events, travel buffers, protected rest, conflict review, stale revision rejection and idempotent approval.
-- Curated finite Discover decks with search, hard filters, interest ranking, Surprise Me, saved / bucket-list view and detail.
-- Explicit planning / completion. A task can have many work sessions; session completion does not complete its task.
-- Universal Create sheet, text templates, backdating, draft recovery, edit, favourites, collection references, memory detail, delete and explicit share.
-- Journey scrapbook, commitments, task progress, collections and summaries derived from confirmed records.
-- Journal optional self-reports and writing, separate secure device storage, missing-data-aware summaries and individual editing/deletion.
-- Live AURA client using the inspected v5 gateway contract, bounded conversation history, cancellation, validated replies, processing consent and separate schedule-context permission.
-- Short onboarding, profile, appearance, schedule preferences, private global search, privacy, data export/clear and help.
-- Original semantic Paper & Ink and Night Studio design tokens. Violet reserved for AURA; category edges and soft schedule tints.
+**npm audit** currently reports unresolved Expo Router URL-decoding advisories. Do not bypass this release gate with an untested SDK upgrade or incompatible dependency override. See [technical security findings](docs/SECURITY.md).
 
-## Privacy
-Ordinary local records use per-account SQLite; existing notes are migrated additively. SQLite encryption is not claimed. Journal is held separately through chunked SecureStore, excluded from ordinary SQLite, Journey, search, exports, notifications and AI context. Journal capacity is 100 entries in this preview. Authentication and Journal use device secure storage; physical-device security behaviour remains unverified.
+The tracked-file scan is a best-effort safeguard, not a substitute for independent credential rotation, full-history scanning, GitHub secret scanning, or native-device testing.
 
-Cloud backup and sync are off. AURA sends only typed chat and, if independently allowed, up to four upcoming schedule titles/times. No automatic writing, bookings, rescheduling, completions or personal interpretations. AI output is visibly a draft. No production schema/function changes were made.
+## Implemented development surfaces
 
-## Not yet release-ready
-Native media capture, push/local reminders, recurrence, week/month calendar, external event ingestion, advanced goals/milestones, cloud sync, approved durable AI memory, AI action proposals and account deletion are unavailable. Journal and text capture do not imply complete native validation.
+- Contextual Home, finite curated Discover activities and explicit schedule approval.
+- Day scheduling with buffers, conflict checks and state-specific completion.
+- Create / Canvas with text, photographic and media-oriented development surfaces.
+- Connected Journal archive, collections, favourites and Journey chapters.
+- Account-specific local persistence, migrations and separate private check-ins.
+- AURA conversational client with consent, bounded context and refusal/failure handling.
 
-No signed APK is claimed. The existing Expo UUID and root GitHub linkage were verified and linked. The preview package is com.manasvi0523.zenith; managed Android signing was absent and needs owner setup before a build. Free allowance was available at inspection. No paid services are authorized.
+Some implementations are present only in unmerged development pull requests. Their source-level status does not prove successful operation on a physical Android device.
 
-Six dependency audit findings remain a release gate; see [security review](docs/SECURITY.md).\n\nSee [execution evidence](docs/EXECUTION.md), [local migrations](docs/DATA.md), [gateway contract](docs/AURA.md) and [verification status](docs/VERIFICATION.md).
+## Safety and scope
+
+Personal records are private by default; a plan, suggestion or scheduled end time is not proof of participation or completion. AURA cannot make consequential changes without explicit user approval and deterministic validation. Journal/private-check-in data is excluded from ordinary AURA context. No broad external event feed, automatic booking, hosted sync or production-grade durable AI memory is claimed.
+
+## Repository documentation
+
+- [Product specification](docs/product/product-specification.md)
+- [Data model and migrations](docs/DATA.md)
+- [AURA gateway contract](docs/AURA.md)
+- [Engineering verification](docs/VERIFICATION.md)
+- [Security review](docs/SECURITY.md)
+- [Public-readiness and PR review](docs/PUBLIC_READINESS.md)
+- [Artwork provenance](assets/editorial/PROVENANCE.md)
+- [Contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md)
+
+## License and publication
+
+No open-source license has been selected. Until the owner chooses and adds one, **do not assume permission to reuse or redistribute the source or artwork**. Repository visibility should not be changed until the publication gates in the public-readiness document have been reviewed and approved.

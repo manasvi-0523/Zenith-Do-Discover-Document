@@ -1,5 +1,32 @@
-import React,{useState} from 'react';import {Alert,Share} from 'react-native';import {useData} from '../src/data';import {Screen,Header,Title,Body,Card,Button,ErrorCard} from '../src/ui';
-export default function Export(){const d=useData(),[message,setMessage]=useState('');
- async function exportData(){try{await Share.share({message:JSON.stringify({format:'zenith-local-v1',exportedAt:new Date().toISOString(),memories:d.memories,sessions:d.sessions,tasks:d.tasks,saved:d.saved,preferences:d.preferences},null,2),title:'Zenith local records'});setMessage('The device share sheet opened. Choose a destination to keep your copy.');}catch{setMessage('The share sheet could not open. Try again.');}}
- function clear(){Alert.alert('Clear ordinary local records?','Memories, capture drafts, plans, tasks and saved ideas in this account will be permanently removed. Journal is separate and stays intact. There is no backup.',[{text:'Cancel',style:'cancel'},{text:'Clear records',style:'destructive',onPress:()=>{void d.run(()=>d.db.withExclusiveTransactionAsync(async tx=>{await tx.execAsync('DELETE FROM memories; DELETE FROM capture_drafts; DELETE FROM sessions; DELETE FROM tasks; DELETE FROM saved_items;');})).then(ok=>{if(ok)setMessage('Ordinary local records cleared. Journal and account are unchanged.');});}}]);}
- return <Screen><Header title="Your data"/><Title>Keep what matters.</Title><Card><Body>Export ordinary local records as JSON through your device share sheet. Journal is excluded. This preview reads up to 1,000 memories; export is disabled if the database contains more.</Body><Button disabled={!d.ready||d.busy} label="Export ordinary records" onPress={()=>{void d.db.getFirstAsync<{n:number}>('SELECT COUNT(*) AS n FROM memories').then(row=>{if(row&&row.n>1000)setMessage('More than 1,000 memories: full export is not yet available. Nothing was exported.');else void exportData();}).catch(()=>setMessage('Could not inspect records before export.'));}}/><Button secondary disabled={d.busy} label="Clear ordinary local records" onPress={clear}/></Card>{(d.error||message)&&<Body>{d.error||message}</Body>}<Body muted>Exports may contain private writing. Choose the destination carefully. Journal entries can be deleted individually from Journal; bulk Journal export and account deletion are not available.</Body></Screen>;}
+import React,{useEffect,useRef,useState} from 'react';
+import {Alert,Share} from 'react-native';
+import {useData} from '../src/data';
+import {useAuth} from '../src/auth';
+import {clearAccountMedia} from '../src/media';
+import {readLocalExport,clearOrdinaryRecords} from '../src/local-export';
+import {Screen,Header,Title,Body,Card,Button} from '../src/ui';
+export default function Export(){
+ const d=useData(),{session}=useAuth(),[message,setMessage]=useState(''),[exporting,setExporting]=useState(false);
+ const mounted=useRef(true),locked=useRef(false);
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+ async function exportData(){
+  if(locked.current||d.busy||!d.ready||!session)return;
+  locked.current=true;setExporting(true);setMessage('');
+  try{
+   const payload=await readLocalExport(d.db);
+   if(!mounted.current)return;
+   const result=await Share.share({message:payload,title:'Zenith ordinary records'});
+   if(mounted.current)setMessage(result.action===Share.dismissedAction?'Export dismissed.':'Share sheet completed. Zenith cannot verify whether the destination kept a copy.');
+  }catch(e){if(mounted.current)setMessage(e instanceof Error?e.message:'Could not export records. Nothing was exported.');}
+  finally{locked.current=false;if(mounted.current)setExporting(false);}
+ }
+ function clear(){
+  if(locked.current||d.busy||!d.ready||!session)return;
+  Alert.alert('Clear ordinary local records?','Memories, media, capture drafts, Journeys, plans, tasks and saved ideas will be permanently removed. Preferences, private check-ins and account stay intact. A text export is not a full backup.',[{text:'Cancel',style:'cancel'},{text:'Clear records',style:'destructive',onPress:()=>{
+   if(locked.current||!mounted.current)return;
+   let cleanupFailed=false;
+   void d.run(async()=>{await clearOrdinaryRecords(d.db);try{await clearAccountMedia(session.user.id);}catch{cleanupFailed=true;}}).then(ok=>{if(ok&&mounted.current)setMessage(cleanupFailed?'Records cleared, but some media files remain in app storage. Retry Clear records to finish cleanup.':'Ordinary local records and media cleared. Preferences, private check-ins and account are unchanged.');});
+  }}]);
+ }
+ return <Screen><Header title="Your data"/><Title>Keep what matters.</Title><Card><Body>Export ordinary local records as JSON through your device share sheet. Private check-ins, drafts, AURA permissions and media file paths are excluded. Attachments appear as metadata only; this is not a restorable backup. Large archives are refused rather than silently truncated.</Body><Button disabled={!d.ready||d.busy||exporting||!session} label={exporting?'Preparing export…':'Export ordinary records'} onPress={()=>void exportData()}/><Button secondary disabled={!d.ready||d.busy||exporting||!session} label="Clear ordinary local records" onPress={clear}/></Card>{(d.error||message)&&<Body>{d.error||message}</Body>}<Body muted>Exports may contain private writing. Choose the destination carefully. Private check-in entries can be deleted individually; bulk private check-in export, complete backup and account deletion are not available.</Body></Screen>;
+}
