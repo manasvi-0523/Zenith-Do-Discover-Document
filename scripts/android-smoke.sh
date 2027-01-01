@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
+command -v adb >/dev/null
 package=com.manasvi0523.zenith
 apk="$(find android/app/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' -print -quit)"
 test -n "$apk"
@@ -16,7 +18,7 @@ fi
 "$ANDROID_HOME/emulator/emulator" -avd zenith-ci -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"$RUNNER_TEMP/emulator.log" 2>&1 &
 emulator_pid=$!
 trap 'adb emu kill >/dev/null 2>&1 || true; kill "$emulator_pid" 2>/dev/null || true' EXIT
-timeout 180 adb wait-for-device
+timeout 180 "$ANDROID_HOME/platform-tools/adb" wait-for-device
 for i in $(seq 1 90); do
   if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; then break; fi
   sleep 2

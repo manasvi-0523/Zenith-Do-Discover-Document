@@ -45,7 +45,9 @@ jobs:
           test -n "$manager" && test -x "$manager"
           avd="$(dirname "$manager")/avdmanager"
           test -x "$avd"
-          "$manager" --install "emulator" "system-images;android-35;google_apis;x86_64"
+          "$manager" --install "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           echo no | "$avd" create avd --force --name zenith-ci --package "system-images;android-35;google_apis;x86_64"
       - name: Enable emulator acceleration
         run: |

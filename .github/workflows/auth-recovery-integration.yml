@@ -1,0 +1,63 @@
+name: Local Auth recovery integration (zero-spend)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/otp-recovery*'
+      - 'src/auth.tsx'
+      - 'docs/auth/**'
+      - 'scripts/test-local-auth.mjs'
+      - '.github/workflows/auth-recovery-integration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: local-auth-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  recovery:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - uses: supabase/setup-cli@v3
+        with:
+          version: '2.98.2'
+      - name: Configure disposable local project
+        run: |
+          test ! -e supabase/config.toml
+          supabase init
+          cp docs/auth/recovery-email.html supabase/recovery-ci.html
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, tomllib
+          p=Path('supabase/config.toml')
+          s=p.read_text()
+          block=re.search(r'(?m)^\[auth\.email\]\s*\n(?:[^\n]*\n)*?(?=^\[|\Z)',s)
+          assert block, 'Auth email configuration missing'
+          part=block.group()
+          for key,value in {'enable_confirmations':'false','otp_length':'6','otp_expiry':'600','max_frequency':'"1s"'}.items():
+              pattern=rf'(?m)^\s*{key}\s*=.*$'
+              if re.search(pattern,part):
+                  part=re.sub(pattern,f'{key} = {value}',part,count=1)
+              else:
+                  part+=f'\n{key} = {value}\n'
+          s=s[:block.start()]+part+s[block.end():]
+          s+='\n[auth.email.template.recovery]\nsubject = "Zenith recovery CI"\ncontent_path = "./supabase/recovery-ci.html"\n'
+          tomllib.loads(s)
+          p.write_text(s)
+          PY
+      - name: Start local-only Supabase stack
+        run: |
+          supabase start
+          supabase status -o json > "$RUNNER_TEMP/local-auth-status.json"
+      - name: Verify actual recovery email, OTP and session revocation
+        run: node --experimental-strip-types scripts/test-local-auth.mjs "$RUNNER_TEMP/local-auth-status.json"
+      - name: Stop disposable stack
+        if: always()
+        run: supabase stop --no-backup
