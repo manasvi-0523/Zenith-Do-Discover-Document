@@ -24,6 +24,7 @@ jobs:
     env:
       CI: 'true'
       EXPO_NO_TELEMETRY: '1'
+      ANDROID_AVD_HOME: ${{ runner.temp }}/zenith-avd
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,6 +44,7 @@ jobs:
           "$manager" --install "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64"
           test -x "$ANDROID_HOME/platform-tools/adb"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$avd" create avd --force --name zenith-ci --package "system-images;android-35;google_apis;x86_64"
       - name: Enable emulator acceleration
         run: |
