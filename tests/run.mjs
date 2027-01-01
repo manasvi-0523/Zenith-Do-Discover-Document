@@ -17,3 +17,5 @@ import './recovery-links.mjs';
 import './public-readiness.test.mjs';
 
 import './local-export.test.mjs';
+
+import './onboarding-policy.test.mjs';

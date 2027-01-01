@@ -39,14 +39,15 @@ jobs:
       - name: Build bundled Android release variant for the emulator
         working-directory: android
         run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon
+      - name: Install emulator and Android image
+        run: |
+          sdkmanager --install "emulator" "system-images;android-35;google_apis;x86_64"
+          echo no | avdmanager create avd --force --name zenith-ci --package "system-images;android-35;google_apis;x86_64"
       - name: Enable emulator acceleration
         run: |
-          test -e /dev/kvm
+          test -c /dev/kvm
           sudo chmod a+rw /dev/kvm
+          test -x "$ANDROID_HOME/emulator/emulator"
           "$ANDROID_HOME/emulator/emulator" -accel-check
-      - name: Install emulator image
-        run: |
-          sdkmanager "system-images;android-35;google_apis;x86_64"
-          echo no | avdmanager create avd --force --name zenith-ci --package "system-images;android-35;google_apis;x86_64"
       - name: Install and exercise native authentication entry
         run: bash scripts/android-smoke.sh

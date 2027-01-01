@@ -32,7 +32,8 @@ case "$component" in "$package/"*) ;; *) echo "No launcher activity"; exit 1;; e
 assert_sign_in(){
   for i in $(seq 1 15); do
     if adb shell uiautomator dump /sdcard/zenith-smoke.xml >/dev/null 2>&1 &&
-      adb shell cat /sdcard/zenith-smoke.xml | grep -Fq 'Welcome back'; then
+      xml="$(adb shell cat /sdcard/zenith-smoke.xml)" &&
+      grep -Fq 'Welcome back' <<<"$xml"; then
       return 0
     fi
     sleep 2
