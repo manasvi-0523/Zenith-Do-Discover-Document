@@ -15,15 +15,73 @@ if ! "$tools/apksigner" verify "$apk"; then
   apk="$RUNNER_TEMP/zenith-smoke.apk"
 fi
 "$tools/apksigner" verify "$apk"
-"$ANDROID_HOME/emulator/emulator" -avd zenith-ci -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >"$RUNNER_TEMP/emulator.log" 2>&1 &
-emulator_pid=$!
-trap 'adb emu kill >/dev/null 2>&1 || true; kill "$emulator_pid" 2>/dev/null || true' EXIT
-timeout 180 "$ANDROID_HOME/platform-tools/adb" wait-for-device
-for i in $(seq 1 90); do
-  if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; then break; fi
-  sleep 2
-done
-test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+# Start the ADB server before the emulator and bind every command to a known serial.
+ADB="$ANDROID_HOME/platform-tools/adb"
+EMU="$ANDROID_HOME/emulator/emulator"
+export ANDROID_SERIAL=emulator-5554
+"$ADB" version
+"$EMU" -version
+"$EMU" -list-avds
+df -h "$RUNNER_TEMP" "$ANDROID_HOME"
+free -m
+"$ADB" start-server
+emulator_pid=''
+emulator_log=''
+cleanup(){
+  local rc=$?
+  trap - EXIT
+  if (( rc != 0 )); then
+    echo "::group::Android failure diagnostics"
+    "$ADB" devices -l || true
+    if [[ -n "$emulator_log" && -f "$emulator_log" ]]; then tail -n 160 "$emulator_log" || true; fi
+    timeout 15 "$ADB" logcat -b crash -d -t 100 || true
+    echo "::endgroup::"
+  fi
+  timeout 10 "$ADB" emu kill >/dev/null 2>&1 || true
+  if [[ -n "$emulator_pid" ]]; then kill "$emulator_pid" 2>/dev/null || true; wait "$emulator_pid" 2>/dev/null || true; fi
+  exit "$rc"
+}
+trap cleanup EXIT
+boot_emulator(){
+  local gpu="$1" i state
+  emulator_log="$RUNNER_TEMP/emulator-$gpu.log"
+  echo "Starting zenith-ci with GPU mode $gpu"
+  "$EMU" -avd zenith-ci -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu "$gpu" -feature -Vulkan -cores 2 -memory 2048 -camera-back none -camera-front none -verbose >"$emulator_log" 2>&1 &
+  emulator_pid=$!
+  for i in $(seq 1 100); do
+    if ! kill -0 "$emulator_pid" 2>/dev/null; then
+      echo "Emulator process exited before boot"
+      tail -n 100 "$emulator_log" || true
+      return 1
+    fi
+    state="$(timeout 5 "$ADB" get-state 2>/dev/null || true)"
+    if [[ "$state" == device ]]; then
+      if [[ "$(timeout 10 "$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" == 1 ]] && timeout 10 "$ADB" shell pm path android >/dev/null 2>&1; then
+        echo "Android boot complete; package manager responding"
+        return 0
+      fi
+    fi
+    if (( i % 10 == 0 )); then
+      echo "Boot probe $i; adb state: ${state:-not connected}"
+      tail -n 5 "$emulator_log" || true
+    fi
+    sleep 3
+  done
+  echo "Emulator boot deadline exceeded"
+  tail -n 100 "$emulator_log" || true
+  return 1
+}
+if ! boot_emulator swiftshader; then
+  echo "First boot failed; retrying once with automatic software renderer"
+  timeout 10 "$ADB" emu kill >/dev/null 2>&1 || true
+  kill "$emulator_pid" 2>/dev/null || true
+  wait "$emulator_pid" 2>/dev/null || true
+  emulator_pid=''
+  "$ADB" kill-server || true
+  "$ADB" start-server
+  boot_emulator software
+fi
+"$ADB" devices -l
 adb shell input keyevent 82
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
