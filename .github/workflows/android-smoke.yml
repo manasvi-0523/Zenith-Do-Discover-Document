@@ -24,7 +24,6 @@ jobs:
     env:
       CI: 'true'
       EXPO_NO_TELEMETRY: '1'
-      ANDROID_AVD_HOME: ${{ runner.temp }}/zenith-avd
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,6 +34,9 @@ jobs:
           distribution: temurin
           java-version: '17'
       - run: npm ci
+      - name: Set shared AVD directory
+        run: |
+          echo "ANDROID_AVD_HOME=$RUNNER_TEMP/zenith-avd" >> "$GITHUB_ENV"
       - name: Install emulator and Android image
         run: |
           manager="$(command -v sdkmanager || find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
