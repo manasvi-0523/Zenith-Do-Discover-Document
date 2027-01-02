@@ -24,6 +24,8 @@ export async function migrate(db:SQLiteDatabase){
    CREATE TABLE IF NOT EXISTS saved_items(activity_id TEXT PRIMARY KEY,created_at TEXT NOT NULL);
    CREATE TABLE IF NOT EXISTS preferences(key TEXT PRIMARY KEY,value TEXT NOT NULL);
    CREATE TABLE IF NOT EXISTS capture_drafts(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+   CREATE TABLE IF NOT EXISTS aura_pilot_estimates(task_id TEXT PRIMARY KEY, minutes INTEGER NOT NULL CHECK(minutes BETWEEN 1 AND 180), energy INTEGER NOT NULL CHECK(energy BETWEEN 0 AND 2));
+   CREATE TABLE IF NOT EXISTS aura_pilot_feedback(id TEXT PRIMARY KEY, day INTEGER NOT NULL CHECK(day BETWEEN 1 AND 7), decision TEXT NOT NULL CHECK(decision IN ('accept','skip')), details TEXT NOT NULL);
 `);
   const sessionColumns=await tx.getAllAsync<{name:string}>('PRAGMA table_info(sessions)');
   if(!sessionColumns.some(c=>c.name==='completedAt'))await tx.execAsync('ALTER TABLE sessions ADD COLUMN completedAt INTEGER');
