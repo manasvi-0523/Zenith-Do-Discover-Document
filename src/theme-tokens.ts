@@ -1,5 +1,25 @@
-export const paper = {background:'#F7F3EC',surface:'#FFFFFF',container:'#FDF9F2',text:'#191C22',muted:'#6B6F78',outline:'#E3DED4',aura:'#6D5EF0',auraText:readableAccent('#6D5EF0','#F7F3EC','#191C22'),auraContainer:'#EAE6FC',auraOnContainer:readableAccent('#6D5EF0','#EAE6FC','#191C22'),urgency:'#F2A15A',urgencyContainer:'#FDEBD4',rest:'#7FA98B',rail:'#658D75',error:'#B42318',button:'#191C22',buttonText:'#FFFFFF'};
-export const night = {background:'#151515',surface:'#222222',container:'#292826',text:'#F0EDE7',muted:'#ADA9A3',outline:'#3A3835',aura:'#8D80F8',auraText:readableAccent('#8D80F8','#151515','#F0EDE7'),auraContainer:'#302C43',auraOnContainer:readableAccent('#8D80F8','#302C43','#F0EDE7'),urgency:'#F2A15A',urgencyContainer:'#382D25',rest:'#7FA98B',rail:'#6FB98E',error:'#FF9B91',button:'#F0EDE7',buttonText:'#191C22'};
+// Living Ink defaults. Keep the existing Studio import format and stored preferences.
+export const paper = {
+ background:'#F7F5F0', surface:'#FFFEFB', container:'#E9E5DC',
+ text:'#171714', muted:'#625E56', outline:'#C8C3B8',
+ aura:'#594D72', auraText:'#594D72', auraContainer:'#E9E3EF', auraOnContainer:'#594D72',
+ urgency:'#76531D', urgencyContainer:'#F2EADB', rest:'#3F594A', rail:'#3F594A',
+ error:'#9F3D35', button:'#171714', buttonText:'#FFFEFB',
+};
+export const night = {
+ background:'#191917', surface:'#252521', container:'#33332E',
+ text:'#F2EFE8', muted:'#B7B2A8', outline:'#4A4840',
+ aura:'#C1B1D9', auraText:'#C1B1D9', auraContainer:'#352F40', auraOnContainer:'#C1B1D9',
+ urgency:'#D7B97C', urgencyContainer:'#382F21', rest:'#A2B49F', rail:'#A2B49F',
+ error:'#E6A098', button:'#F2EFE8', buttonText:'#191917',
+};
+export const typeScale = {
+ heading: {fontSize:36,lineHeight:42},
+ subheading: {fontSize:28,lineHeight:34},
+ body: {fontSize:16,lineHeight:24},
+ control: {fontSize:15,lineHeight:20},
+} as const;
+export const controls = {height:52,radius:16,padding:12} as const;
 export const dimensions = {Creative:['#C97B5A','#F8E7DD'],Physical:['#7FA98B','#E6F0E8'],Adventure:['#F2A15A','#FDEBD4'],Intellectual:['#5B8DEF','#E4EDFB'],Social:['#E9707C','#FBE6E8'],Professional:['#5A5FCF','#E7E7F8'],Contribution:['#5E9E6F','#E4F1E7'],Personal:['#6D5EF0','#EAE6FC'],Neutral:['#6B6F78','#EFF1F4']} as const;
 export const spacing={page:20,section:28,card:16,radius:22,tap:48};
 export type Palette=typeof paper;
