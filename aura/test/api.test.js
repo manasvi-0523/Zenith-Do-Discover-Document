@@ -325,3 +325,47 @@ test('a slow AI draft cannot create a proposal against an outdated revision', as
   await pending;
   assert.equal((await api.state()).state.tasks.length, 0);
 });
+
+test('temporary goal focus changes ranking but never overrides feasibility', async t => {
+  const api = await fixture(t);
+  const general = await api.goal('General', 4);
+  const focus = await api.goal('Focused', 3);
+  const baseline = await api.task(general.id);
+  const target = await api.task(focus.id);
+  await api.context();
+  assert.equal((await api.state()).today.suggestion.taskId, baseline.id);
+  await api.command('set_context', {minutes: 30, energy: 'medium', focusGoalId: focus.id});
+  const current = await api.state();
+  assert.equal(current.today.suggestion.taskId, target.id);
+  assert.equal(current.today.suggestion.scoreComponents.focusGoal, 6);
+  assert.equal(current.today.suggestion.score, Object.values(current.today.suggestion.scoreComponents).reduce((a,b)=>a+b,0));
+  assert.equal(current.state.active, null);
+  await api.command('set_context', {minutes: 30, energy: 'low', focusGoalId: 'missing'}, 404);
+  await api.command('save_task', {id: target.id, goalId: focus.id, title:'Focused', nextStep:'Work', minutes:45, energy:'low', priority:3});
+  const constrained = await api.state();
+  assert.equal(constrained.today.suggestion.taskId, baseline.id);
+  assert.equal(constrained.today.eligibility.excluded.time, 1);
+  await api.advance(30);
+  assert.equal((await api.state()).today.suggestion, null);
+});
+test('preferred goal memory requires consent, is reversible and remains local', async t => {
+  const api = await fixture(t);
+  const general = await api.goal('General', 4);
+  const preferred = await api.goal('Preferred', 3);
+  const baseline = await api.task(general.id);
+  const target = await api.task(preferred.id);
+  await api.context();
+  await api.propose('remember', {kind:'preferred_goal', value:'missing'}, 404);
+  const p = await api.propose('remember', {kind:'preferred_goal', value:preferred.id});
+  assert.equal((await api.state()).today.suggestion.taskId, baseline.id);
+  await api.decide(p.id, 'reject');
+  assert.equal((await api.state()).state.memory.length, 0);
+  const approved = await api.propose('remember', {kind:'preferred_goal', value:preferred.id});
+  const receipt = await api.decide(approved.id, 'approve');
+  assert.equal((await api.state()).today.suggestion.taskId, target.id);
+  assert.equal((await api.state()).today.suggestion.scoreComponents.preferredGoal, 3);
+  await api.command('edit_memory', {id:receipt.record.id,value:general.id});
+  assert.equal((await api.state()).today.suggestion.taskId, baseline.id);
+  await api.command('delete_memory', {id:receipt.record.id});
+  assert.equal((await api.state()).state.memory.length, 0);
+});

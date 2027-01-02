@@ -136,7 +136,9 @@ function displayApproval(value) {
 
 const memoryLabel = item => item.kind === 'max_focus_minutes'
   ? `Focus time limit: ${item.value} min`
-  : `Prefer short tasks: ${item.value ? 'yes' : 'no'}`;
+  : item.kind === 'preferred_goal'
+    ? `Preferred goal: ${snapshot.state.goals.find(goal => goal.id === item.value)?.title ?? 'Unknown goal'}`
+    : `Prefer short tasks: ${item.value ? 'yes' : 'no'}`;
 
 function renderToday() {
   const {state, today, asOf} = snapshot;
@@ -243,6 +245,8 @@ function render() {
   const {state, model} = snapshot;
   renderToday();
   for (const name of ['task', 'draft']) choices(field($(name), 'goalId'), state.goals);
+  choices(field($('context'), 'focusGoalId'), [{id: '', title: 'Any goal'}, ...state.goals]);
+  choices(field($('memory'), 'preferredGoalId'), state.goals);
   choices(field($('task'), 'dependencies'), state.tasks);
   $('model-status').textContent = model === 'configured' ? 'The model receives only the synthetic text you enter here.' : 'AI drafting is disabled. You can add tasks manually.';
   $('draft').querySelector('button').disabled = model !== 'configured';
@@ -285,11 +289,15 @@ function render() {
     const panel = node('details');
     panel.append(node('summary', memoryLabel(item)));
     const form = node('form');
-    const label = node('label', item.kind === 'max_focus_minutes' ? 'Maximum focus minutes' : 'Prefer short tasks');
+    const label = node('label', item.kind === 'max_focus_minutes' ? 'Maximum focus minutes' : item.kind === 'preferred_goal' ? 'Preferred goal' : 'Prefer short tasks');
     let input;
     if (item.kind === 'max_focus_minutes') {
       input = node('input');
       Object.assign(input, {type: 'number', min: 1, max: 180, value: item.value, required: true});
+    } else if (item.kind === 'preferred_goal') {
+      input = node('select');
+      choices(input, state.goals);
+      input.value = item.value;
     } else {
       input = node('select');
       for (const value of [true, false]) {
@@ -306,7 +314,7 @@ function render() {
     form.append(label, actions);
     form.addEventListener('submit', event => {
       event.preventDefault();
-      void perform(() => command('edit_memory', {id: item.id, value: input.type === 'number' ? input.valueAsNumber : input.value === 'true'}));
+      void perform(() => command('edit_memory', {id: item.id, value: input.type === 'number' ? input.valueAsNumber : item.kind === 'preferred_goal' ? input.value : input.value === 'true'}));
     });
     panel.append(form);
     memories.append(panel);
@@ -338,7 +346,7 @@ submit('unlock', async form => {
   field($('context'), 'minutes').focus();
 });
 $('lock').addEventListener('click', () => { if (!busy) lock(); });
-submit('context', form => command('set_context', {minutes: num(form, 'minutes'), energy: text(form, 'energy')}));
+submit('context', form => command('set_context', {minutes: num(form, 'minutes'), energy: text(form, 'energy'), focusGoalId: text(form, 'focusGoalId') || null}));
 submit('goal', async form => {
   await command('save_goal', {id: goalId, title: text(form, 'title'), priority: num(form, 'priority')});
   form.reset();
@@ -367,15 +375,16 @@ submit('commitment', async form => {
   form.closest('details').open = false;
 });
 function renderMemoryFields() {
-  const isLimit = text($('memory'), 'kind') === 'max_focus_minutes';
-  $('limit-field').hidden = !isLimit;
-  $('short-field').hidden = isLimit;
+  const kind = text($('memory'), 'kind');
+  $('limit-field').hidden = kind !== 'max_focus_minutes';
+  $('short-field').hidden = kind !== 'prefer_short_tasks';
+  $('goal-field').hidden = kind !== 'preferred_goal';
 }
 $('memory').addEventListener('change', renderMemoryFields);
 $('memory').addEventListener('reset', () => queueMicrotask(renderMemoryFields));
 submit('memory', form => {
   const kind = text(form, 'kind');
-  const value = kind === 'max_focus_minutes' ? num(form, 'limit') : text(form, 'short') === 'true';
+  const value = kind === 'max_focus_minutes' ? num(form, 'limit') : kind === 'preferred_goal' ? text(form, 'preferredGoalId') : text(form, 'short') === 'true';
   return propose('remember', {kind, value});
 });
 submit('draft', async form => {

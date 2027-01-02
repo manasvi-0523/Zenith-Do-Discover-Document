@@ -48,9 +48,14 @@ function createTask(state, fields) {
   return task;
 }
 
-function memoryFields(value) {
+function memoryFields(state, value) {
   const {kind, value: raw} = object(value, ['kind', 'value']);
-  choice(kind, 'memory kind', ['max_focus_minutes', 'prefer_short_tasks']);
+  choice(kind, 'memory kind', ['max_focus_minutes', 'prefer_short_tasks', 'preferred_goal']);
+  if (kind === 'preferred_goal') {
+    const goalId = string(raw, 'Preferred goal ID', 50);
+    find(state.goals, goalId);
+    return {kind, value: goalId};
+  }
   return {kind, value: kind === 'max_focus_minutes' ? integer(raw, 'Focus limit', 1, 180) : choice(raw, 'short task preference', [true, false])};
 }
 
@@ -95,8 +100,10 @@ const operations = {
     return Object.assign(task, {deferUntil, deferReason: string(reason, 'Reason', 240)});
   },
   set_context(state, raw, now) {
-    const {minutes, energy: level} = object(raw, ['minutes', 'energy']);
-    state.context = {until: now + integer(minutes, 'Minutes', 0, 720) * minute, energy: energy(level)};
+    const {minutes, energy: level, focusGoalId} = object(raw, ['minutes', 'energy', 'focusGoalId']);
+    const focus = focusGoalId == null ? null : string(focusGoalId, 'Focus goal ID', 50);
+    if (focus !== null) find(state.goals, focus);
+    state.context = {until: now + integer(minutes, 'Minutes', 0, 720) * minute, energy: energy(level), ...(focus === null ? {} : {focusGoalId: focus})};
     return state.context;
   },
   add_commitment(state, raw, now) {
@@ -134,7 +141,7 @@ const operations = {
   edit_memory(state, raw) {
     const {id, value} = object(raw, ['id', 'value']);
     const memory = find(state.memory, id);
-    return Object.assign(memory, memoryFields({kind: memory.kind, value}));
+    return Object.assign(memory, memoryFields(state, {kind: memory.kind, value}));
   },
   delete_memory(state, raw) {
     const {id} = object(raw, ['id']);
@@ -178,7 +185,7 @@ export function createService(store, {clock = Date.now, provider} = {}) {
     if (revision !== current.revision) throw conflict('AURA state changed. Refresh and retry.');
     let action;
     let validate;
-    if (type === 'remember') action = {type, fields: memoryFields(payload)};
+    if (type === 'remember') action = {type, fields: memoryFields(current.state, payload)};
     else if (type === 'draft_task') {
       const p = object(payload, ['goalId', 'intent', 'syntheticConsent']);
       find(current.state.goals, p.goalId);

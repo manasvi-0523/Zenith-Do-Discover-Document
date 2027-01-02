@@ -30,6 +30,7 @@
         <form id="context" class="context">
           <label>Available minutes<input name="minutes" type="number" min="0" max="720" value="30" required></label>
           <label>Energy<select name="energy"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
+          <label>Focus goal (optional)<select name="focusGoalId"><option value="">Any goal</option></select></label>
           <button>Set availability</button>
         </form>
       </div>
@@ -115,9 +116,10 @@
             <details>
               <summary>Suggest a memory</summary>
               <form id="memory">
-                <label>Preference<select name="kind"><option value="max_focus_minutes">Focus time limit</option><option value="prefer_short_tasks">Prefer short tasks</option></select></label>
+                <label>Preference<select name="kind"><option value="max_focus_minutes">Focus time limit</option><option value="prefer_short_tasks">Prefer short tasks</option><option value="preferred_goal">Preferred goal</option></select></label>
                 <label id="limit-field">Maximum focus minutes<input name="limit" type="number" min="1" max="180" value="20"></label>
                 <label id="short-field" hidden>Prefer short tasks<select name="short"><option value="true">Yes</option><option value="false">No</option></select></label>
+                <label id="goal-field" hidden>Preferred goal<select name="preferredGoalId"></select></label>
                 <button>Review memory</button>
               </form>
             </details>
