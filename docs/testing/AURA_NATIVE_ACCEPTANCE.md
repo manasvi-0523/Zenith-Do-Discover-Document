@@ -1,0 +1,3 @@
+# CI-only native AURA acceptance
+
+Source: PR #15 head fc4116aa7dfea354b1f7fa0be4a6dea6d0271260. The audit branch adds only test fixtures and workflow. The actual AURA UI, SQLite repositories and frozen scorer are unchanged. CI changes the Expo entry and Android package ID in its ephemeral checkout, builds an isolated APK and seeds a synthetic local task. It never modifies authentication or the production APK. No live user credentials or model calls. The ordinary PR #15 Android workflow remains separate. Native assertions verify consent, estimate, 40-minute window, displayed reasons, accept/skip and persisted redacted feedback after process restart. This is engineering verification, not a five-student pilot.
