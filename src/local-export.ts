@@ -42,6 +42,6 @@ export async function readLocalExport(db:SQLiteDatabase,exportedAt=new Date().to
 export async function clearOrdinaryRecords(db:SQLiteDatabase){
  // Delete links first even on a connection without foreign-key cascades.
  await db.withExclusiveTransactionAsync(async tx=>{
-  await tx.execAsync('DELETE FROM collection_memories; DELETE FROM journey_memories; DELETE FROM journey_sessions; DELETE FROM journey_milestones; DELETE FROM journey_aspirations; DELETE FROM memory_photos; DELETE FROM journeys; DELETE FROM collections; DELETE FROM memories; DELETE FROM capture_drafts; DELETE FROM sessions; DELETE FROM tasks; DELETE FROM saved_items;');
+  await tx.execAsync('DELETE FROM collection_memories; DELETE FROM journey_memories; DELETE FROM journey_sessions; DELETE FROM journey_milestones; DELETE FROM journey_aspirations; DELETE FROM memory_photos; DELETE FROM journeys; DELETE FROM collections; DELETE FROM memories; DELETE FROM capture_drafts; DELETE FROM sessions; DELETE FROM tasks; DELETE FROM saved_items; DELETE FROM aura_pilot_estimates; DELETE FROM aura_pilot_feedback; DELETE FROM preferences WHERE key=\'aura-pilot-v1\';');
  });
 }

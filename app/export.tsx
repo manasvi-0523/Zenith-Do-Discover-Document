@@ -22,7 +22,7 @@ export default function Export(){
  }
  function clear(){
   if(locked.current||d.busy||!d.ready||!session)return;
-  Alert.alert('Clear ordinary local records?','Memories, media, capture drafts, Journeys, plans, tasks and saved ideas will be permanently removed. Preferences, private check-ins and account stay intact. A text export is not a full backup.',[{text:'Cancel',style:'cancel'},{text:'Clear records',style:'destructive',onPress:()=>{
+  Alert.alert('Clear ordinary local records?','Memories, media, capture drafts, Journeys, plans, tasks, saved ideas and AURA pilot data will be permanently removed. Other preferences, private check-ins and account stay intact. A text export is not a full backup.',[{text:'Cancel',style:'cancel'},{text:'Clear records',style:'destructive',onPress:()=>{
    if(locked.current||!mounted.current)return;
    let cleanupFailed=false;
    void d.run(async()=>{await clearOrdinaryRecords(d.db);try{await clearAccountMedia(session.user.id);}catch{cleanupFailed=true;}}).then(ok=>{if(ok&&mounted.current)setMessage(cleanupFailed?'Records cleared, but some media files remain in app storage. Retry Clear records to finish cleanup.':'Ordinary local records and media cleared. Preferences, private check-ins and account are unchanged.');});
