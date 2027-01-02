@@ -1,5 +1,5 @@
 import type {SQLiteDatabase} from 'expo-sqlite';
-import {evaluate,type EngineSuggestion} from '../aura/src/domain.js';
+import {evaluate,type EngineSuggestion} from './aura-frozen.ts';
 import {occupied,type Task,type Session} from './domain.ts';
 import {newId} from './ids.ts';
 import {readPreference,writePreference,listTasks,listSessions} from './repository.ts';
