@@ -1,0 +1,12 @@
+{
+  "name": "aura-independent-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.14 <25" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test",
+    "check": "node --check src/domain.js && node --check src/store.js && node --check src/service.js && node --check src/provider.js && node --check src/app.js && node --check src/server.js && node --check public/app.js"
+  }
+}
